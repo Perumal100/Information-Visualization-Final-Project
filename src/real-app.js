@@ -1,0 +1,116 @@
+// Dashboard records are derived from the EPA AQS, NOAA HMS, CDC/ATSDR SVI,
+// and 2020 Census files named in the approved abstract. See data methodology.
+let DATA;
+let TRACTS = [];
+let dates = [];
+let calendarSummaries = {};
+const SVI_COLORS = ['#cfe9f0', '#8ec5d6', '#4f99b6', '#195d83'];
+const state = { dateIndex: 0, tractId: null, group: 'all', playing: false, timer: null, story: 'smoke' };
+const calendarState = { tractId: null, dateIndex: null };
+const $ = (selector) => document.querySelector(selector);
+const range = $('#dateRange');
+const prettyDate = (date) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' }).format(date);
+const selectedTract = () => TRACTS.find((tract) => tract.id === state.tractId);
+const activeTracts = () => state.group === 'all' ? TRACTS : TRACTS.filter((tract) => tract.sviQuartile === Number(state.group));
+const record = (dateIndex, tract) => tract.records[dateIndex];
+const plumeName = (density) => ['No HMS plume', 'Light HMS plume', 'Medium HMS plume', 'Dense HMS plume'][density] || 'No HMS plume';
+const coverageName = (record) => record.coverage_flag === 'near' ? 'Nearby' : record.coverage_flag === 'distant' ? 'Limited' : 'No reporting monitor';
+const coverageText = (record) => record.coverage_flag === 'near' ? `Nearest reporting monitor: ${record.nearest_monitor_km} km` : record.coverage_flag === 'distant' ? `Hatched: nearest reporting monitor is ${record.nearest_monitor_km} km away` : 'Hatched: no reporting monitor on this date';
+const mapX = (longitude) => 30 + (longitude + 125) / 11 * 385;
+const mapY = (latitude) => 585 - (latitude - 32) / 11 * 545;
+
+function dailyComposite(summary) {
+  // A visual status score only: it never substitutes for a tract PM2.5 reading.
+  const pm = summary.nearest_monitor_pm25 ?? 0;
+  return Math.min(100, Math.round(summary.plume_density * 25 + Math.min(pm, 50) + (summary.coverage_flag === 'near' ? 0 : 12)));
+}
+function setPlaying(playing) {
+  state.playing = playing;
+  const button = $('#playButton'); button.setAttribute('aria-pressed', String(playing)); button.innerHTML = playing ? '<span aria-hidden="true">Ⅱ</span> Pause' : '<span aria-hidden="true">▶</span> Play';
+  window.clearInterval(state.timer);
+  if (playing) state.timer = window.setInterval(() => update({ dateIndex: (state.dateIndex + 1) % dates.length }), 520);
+}
+function update(change) {
+  Object.assign(state, change);
+  if ('group' in change && !('tractId' in change) && state.group !== 'all') state.tractId = TRACTS.find((tract) => tract.sviQuartile === Number(state.group)).id;
+  if ('tractId' in change && !('group' in change)) state.group = String(selectedTract().sviQuartile);
+  range.value = String(state.dateIndex); $('#tractSelect').value = state.tractId; $('#groupSelect').value = state.group; render();
+}
+function setStory(story) {
+  setPlaying(false); state.story = story;
+  const distant = TRACTS.find((tract) => tract.records.some((item) => item.coverage_flag !== 'near')) || TRACTS[0];
+  const high = TRACTS.find((tract) => tract.sviQuartile === 4) || TRACTS[0];
+  const smokyDate = Math.max(...dates.map((_, index) => record(index, TRACTS[0]).plume_density));
+  const changes = { smoke: { dateIndex: Math.max(0, TRACTS[0].records.findIndex((item) => item.plume_density === smokyDate)), tractId: TRACTS[0].id, group: 'all' }, coverage: { dateIndex: Math.max(0, distant.records.findIndex((item) => item.coverage_flag !== 'near')), tractId: distant.id, group: 'all' }, vulnerability: { dateIndex: 0, tractId: high.id, group: '4' } };
+  document.querySelectorAll('[data-story]').forEach((button) => button.classList.toggle('is-active', button.dataset.story === story)); update(changes[story]);
+}
+function setupControls() {
+  $('#tractSelect').innerHTML = TRACTS.map((tract) => `<option value="${tract.id}">${tract.name} · ${tract.county}</option>`).join('');
+  range.addEventListener('input', (event) => update({ dateIndex: Number(event.target.value) }));
+  $('#previousDate').addEventListener('click', () => update({ dateIndex: Math.max(0, state.dateIndex - 1) }));
+  $('#nextDate').addEventListener('click', () => update({ dateIndex: Math.min(dates.length - 1, state.dateIndex + 1) }));
+  $('#playButton').addEventListener('click', () => setPlaying(!state.playing));
+  $('#tractSelect').addEventListener('change', (event) => update({ tractId: event.target.value }));
+  $('#groupSelect').addEventListener('change', (event) => update({ group: event.target.value }));
+  $('#chartReset').addEventListener('click', () => update({ group: 'all' }));
+  document.querySelectorAll('[data-story]').forEach((button) => button.addEventListener('click', () => setStory(button.dataset.story)));
+  const openGuide = () => { const guide = $('#guide'); guide.hidden = false; guide.tabIndex = -1; $('#guideButton').setAttribute('aria-expanded', 'true'); $('#guideButton').textContent = 'Guide opened below'; guide.scrollIntoView({ behavior: 'smooth', block: 'start' }); window.setTimeout(() => guide.focus({ preventScroll: true }), 350); };
+  $('#guideButton').addEventListener('click', openGuide); $('#navGuide').addEventListener('click', openGuide);
+  const help = { map: ['The map separates evidence types', 'Colored outlines are NOAA HMS smoke polygons: possible smoke aloft, not ground-level PM2.5. Purple dots are EPA AQS monitors. Blue squares mark real 2020 Census tracts, colored by CDC/ATSDR SVI quartile. Hatching signals distant or absent monitor coverage.'], calendar: ['The timeline makes repetition visible', 'Each square summarizes one study date for the selected real tract: HMS plume category, the closest reporting AQS monitor, and monitor distance. Its color is a status summary, not a tract-level PM2.5 estimate.'], chart: ['The comparison is descriptive', 'Bars summarize real, monitor-supported smoke days across all 9,109 matched California tracts. A day counts only when an HMS plume intersects a tract, the nearest AQS monitor is within 50 km, and that monitor reports PM2.5 at or above 12 µg/m³. Error bars are 95% bootstrap intervals over tracts.'] };
+  document.querySelectorAll('[data-help]').forEach((button) => button.addEventListener('click', () => { const [title, text] = help[button.dataset.help]; $('#helpTitle').textContent = title; $('#helpText').textContent = text; $('#helpDialog').hidden = false; $('#closeHelp').focus(); }));
+  const closeHelp = () => { $('#helpDialog').hidden = true; }; $('#closeHelp').addEventListener('click', closeHelp); $('#helpAction').addEventListener('click', closeHelp); $('#helpDialog').addEventListener('click', (event) => { if (event.target === $('#helpDialog')) closeHelp(); });
+}
+function renderMetrics() {
+  const tract = selectedTract(); const r = record(state.dateIndex, tract);
+  $('#dateOutput').textContent = prettyDate(dates[state.dateIndex]); $('#selectionSummary').textContent = `${tract.county.replace(' County', '')} County · ${prettyDate(dates[state.dateIndex])}`;
+  $('#plumeMetric').textContent = plumeName(r.plume_density); $('#plumeDetail').textContent = r.plume_density ? 'Possible smoke aloft from NOAA HMS' : 'No NOAA HMS plume intersected this tract';
+  $('#pmMetric').textContent = r.nearest_monitor_pm25 === null ? 'No reading' : `${r.nearest_monitor_pm25} µg/m³`; $('#pmDetail').textContent = 'Nearest reporting EPA AQS monitor, not a tract estimate';
+  $('#coverageMetric').textContent = r.nearest_monitor_km === null ? 'No monitor' : `${r.nearest_monitor_km} km`; $('#coverageDetail').textContent = coverageText(r);
+  $('#sviMetric').textContent = `SVI Q${tract.sviQuartile}`; $('#sviDetail').textContent = tract.sviQuartile === 4 ? 'Higher statewide vulnerability group' : tract.sviQuartile === 1 ? 'Lower statewide vulnerability group' : 'Middle statewide vulnerability group';
+  $('#mapCaption').textContent = `${tract.name}, ${tract.county}, is selected. Coverage is ${coverageName(r).toLowerCase()} on this date.`; $('#timelineContext').textContent = `Daily HMS, AQS, and coverage summary for ${tract.name}`;
+}
+function svgPath(geometry) {
+  const rings = geometry.type === 'Polygon' ? geometry.coordinates : geometry.coordinates.flat();
+  return rings.map((ring) => ring.map(([lon, lat], index) => `${index ? 'L' : 'M'}${mapX(lon).toFixed(1)} ${mapY(lat).toFixed(1)}`).join(' ') + 'Z').join(' ');
+}
+function renderMap() {
+  const map = $('#map'); const tract = selectedTract(); const active = activeTracts(); const dayPlumes = DATA.plumes[tract.records[state.dateIndex].date] || []; const dayMonitors = DATA.monitors[tract.records[state.dateIndex].date] || [];
+  const plumeColors = ['#f6c945', '#fb8b3e', '#ee5b55'];
+  const plumes = dayPlumes.map((item) => `<path class="plume" fill="${plumeColors[item.density - 1]}" d="${svgPath(item.geometry)}"/>`).join('');
+  const nodes = TRACTS.map((item) => { const r = record(state.dateIndex, item); const distant = r.coverage_flag !== 'near'; const classes = `tract ${item.id === tract.id ? 'selected' : ''} ${!active.includes(item) ? 'dimmed' : ''}`; return `<g><rect class="${classes}" data-tract="${item.id}" x="${mapX(item.longitude) - 9}" y="${mapY(item.latitude) - 9}" width="18" height="18" rx="4" fill="${SVI_COLORS[item.sviQuartile - 1]}"><title>${item.name}: SVI quartile ${item.sviQuartile}; ${coverageText(r)}</title></rect>${distant ? `<rect pointer-events="none" x="${mapX(item.longitude) - 9}" y="${mapY(item.latitude) - 9}" width="18" height="18" rx="4" fill="url(#hatch)"/>` : ''}</g>`; }).join('');
+  const monitors = dayMonitors.map((item) => `<g><circle class="monitor" cx="${mapX(item.longitude)}" cy="${mapY(item.latitude)}" r="4" fill="#8c5bdf"><title>${item.id}: ${item.pm25} µg/m³</title></circle></g>`).join('');
+  map.innerHTML = `<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y2="0" x2="0" y1="6" stroke="#344054" stroke-width="2"/></pattern></defs><rect x="15" y="15" width="410" height="580" rx="18" fill="#eaf5fb"/><g aria-label="Possible NOAA HMS smoke plumes">${plumes}</g><g aria-label="2020 Census tracts colored by SVI group">${nodes}</g><g aria-label="EPA AQS monitors">${monitors}</g><text x="20" y="584" class="chart-label">Geographic positions · California longitude/latitude</text>`;
+  map.querySelectorAll('[data-tract]').forEach((node) => node.addEventListener('click', () => update({ tractId: node.dataset.tract })));
+}
+function renderCalendar() {
+  const container = $('#calendar'); const tract = selectedTract();
+  if (!container.children.length) { container.innerHTML = dates.map((date, index) => `<button class="day" type="button" data-day="${index}" data-month-start="${date.getUTCDate() === 1}"></button>`).join(''); container.querySelectorAll('[data-day]').forEach((node) => node.addEventListener('click', () => update({ dateIndex: Number(node.dataset.day) }))); }
+  const tiles = container.querySelectorAll('[data-day]');
+  const updateTile = (tile, index) => { const item = calendarSummaries[tract.id][index]; const label = `${prettyDate(dates[index])} — ${tract.name} daily summary: ${plumeName(item.plume_density)}; nearest EPA AQS PM2.5 ${item.nearest_monitor_pm25 === null ? 'not reported' : `${item.nearest_monitor_pm25} µg/m³`}; ${coverageText(item)}; ${item.smoke_day ? 'meets the documented monitor-supported smoke-day rule.' : 'does not meet the documented monitor-supported smoke-day rule.'}`; tile.style.background = `hsl(273 40% ${95 - dailyComposite(item) * .47}%)`; tile.title = label; tile.setAttribute('aria-label', label); };
+  const changed = calendarState.tractId !== tract.id; if (changed) tiles.forEach(updateTile);
+  if (changed || calendarState.dateIndex === null) tiles.forEach((tile, index) => { const selected = index === state.dateIndex; tile.classList.toggle('is-selected', selected); tile.setAttribute('aria-pressed', String(selected)); });
+  else if (calendarState.dateIndex !== state.dateIndex) { const previous = tiles[calendarState.dateIndex]; const next = tiles[state.dateIndex]; previous.classList.remove('is-selected'); previous.setAttribute('aria-pressed', 'false'); next.classList.add('is-selected'); next.setAttribute('aria-pressed', 'true'); }
+  calendarState.tractId = tract.id; calendarState.dateIndex = state.dateIndex;
+}
+function renderComparison() {
+  const svg = $('#comparison'); const values = DATA.quartile_summary.map((value) => ({ quartile: value.quartile, mean: value.mean_smoke_days, low: value.ci_low, high: value.ci_high, n: value.tract_count }));
+  const plot = { left: 86, right: 640, top: 72, bottom: 266 }; const ceiling = Math.ceil(Math.max(...values.map((value) => value.high)) / 50) * 50; const y = (value) => plot.bottom - value / ceiling * (plot.bottom - plot.top); const ticks = Array.from({ length: 5 }, (_, index) => Math.round(ceiling / 4 * index)); const x = (quartile) => 110 + (quartile - 1) * 137;
+  const grids = ticks.map((tick) => `<line class="gridline" x1="${plot.left}" x2="${plot.right}" y1="${y(tick)}" y2="${y(tick)}"/><text class="chart-label" x="${plot.left - 14}" y="${y(tick) + 5}" text-anchor="end">${tick}</text>`).join('');
+  const bars = values.map((value) => { const focused = state.group === 'all' || Number(state.group) === value.quartile; const selected = Number(state.group) === value.quartile; const barY = y(value.mean); const labelY = Math.max(56, y(value.high) - 14); return `<g class="comparison-bar ${selected ? 'selected' : ''}" data-quartile="${value.quartile}" role="button" tabindex="0" aria-label="Focus on SVI quartile ${value.quartile}: ${value.mean} monitor-supported smoke days across ${value.n} tracts" opacity="${focused ? 1 : .22}"><line x1="${x(value.quartile) + 42}" x2="${x(value.quartile) + 42}" y1="${y(value.low)}" y2="${y(value.high)}" stroke="#263248" stroke-width="2.5"/><line x1="${x(value.quartile) + 32}" x2="${x(value.quartile) + 52}" y1="${y(value.low)}" y2="${y(value.low)}" stroke="#263248" stroke-width="2.5"/><line x1="${x(value.quartile) + 32}" x2="${x(value.quartile) + 52}" y1="${y(value.high)}" y2="${y(value.high)}" stroke="#263248" stroke-width="2.5"/><rect x="${x(value.quartile)}" y="${barY}" width="84" height="${plot.bottom - barY}" rx="10" fill="${SVI_COLORS[value.quartile - 1]}"/><rect class="bar-outline" x="${x(value.quartile)}" y="${barY}" width="84" height="${plot.bottom - barY}" rx="10" fill="none"/><rect class="value-backplate" x="${x(value.quartile) + 15}" y="${labelY - 17}" width="54" height="22" rx="11"/><text class="chart-value" x="${x(value.quartile) + 42}" y="${labelY}" text-anchor="middle">${value.mean}</text><text class="chart-label chart-category" x="${x(value.quartile) + 42}" y="${plot.bottom + 30}" text-anchor="middle">SVI Q${value.quartile}</text></g>`; }).join('');
+  svg.innerHTML = `<text class="chart-axis-title" x="${plot.left}" y="34">Mean monitor-supported smoke days (of 765)</text>${grids}<line class="axis" x1="${plot.left}" x2="${plot.right}" y1="${plot.bottom}" y2="${plot.bottom}"/>${bars}`;
+  svg.querySelectorAll('[data-quartile]').forEach((bar) => { const choose = () => { const group = Number(bar.dataset.quartile); update({ group: String(group), tractId: TRACTS.find((tract) => tract.sviQuartile === group).id }); }; bar.addEventListener('click', choose); bar.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); choose(); } }); });
+  const filtered = state.group !== 'all'; $('#chartFocus').textContent = filtered ? `Focused on SVI Q${state.group}. The six mapped example tracts and chart now share that filter.` : `Bars summarize ${DATA.scope.tracts.toLocaleString()} matched California tracts; click a bar to focus an example group.`; $('#chartReset').hidden = !filtered;
+}
+function render() { renderMetrics(); renderMap(); renderCalendar(); renderComparison(); }
+async function boot() {
+  try {
+    DATA = await fetch('data/processed/dashboard-data.json').then((response) => { if (!response.ok) throw new Error(`data request failed (${response.status})`); return response.json(); });
+    dates = DATA.tracts[0].records.map((item) => new Date(`${item.date}T00:00:00Z`));
+    TRACTS = DATA.tracts.map((tract) => ({ ...tract, sviQuartile: tract.svi_quartile }));
+    calendarSummaries = Object.fromEntries(TRACTS.map((tract) => [tract.id, tract.records])); state.tractId = TRACTS[0].id; range.max = String(dates.length - 1);
+    $('#dataStatus').textContent = 'Verified public data'; $('#dataCallout').innerHTML = '<strong>Data note:</strong> EPA AQS readings stay at monitors; HMS plumes indicate possible smoke aloft. The dashboard makes monitor coverage visible instead of estimating unmeasured tract PM2.5.';
+    $('#chartSummary').textContent = `Mean monitor-supported smoke days across ${DATA.scope.tracts.toLocaleString()} matched California tracts, June–October 2020–2024.`;
+    setupControls(); render();
+  } catch (error) { $('#dataStatus').textContent = 'Data load error'; $('#dataCallout').textContent = `The verified analytical extract could not load: ${error.message}`; console.error(error); }
+}
+boot();

@@ -38,6 +38,8 @@ Authoritative locations are EPA AQS AirData downloads, NOAA's HMS Smoke Polygon 
 
 Monitor spacing is uneven; distance is an uncertainty cue, not an estimate of error. HMS polygons are hand-drawn from satellite imagery, can be at any altitude, and indicate possible smoke rather than ground-level concentration. SVI describes community vulnerability, not an individual's exposure or health outcome. Associations in this project are descriptive and do not establish causation.
 
-## Demo fixture
+## Analytical extract used by the dashboard
 
-`data/demo-tracts.json` exists only to make the prototype testable. It is synthetic, fixed, and visibly labelled in the application. Replace it only through the documented processing pipeline; do not mix fixture and analytical records.
+`data/processed/dashboard-data.json` is the deployable analytical extract. It covers all 765 June-October dates in 2020-2024, joins 9,109 California 2020 Census tracts to CDC/ATSDR SVI 2022, and retains source-file SHA-256 hashes. The UI displays six real example tracts for readable interaction while the SVI comparison summarizes every matched tract.
+
+The documented smoke-day rule is: an HMS plume intersects the tract, the nearest same-day reporting AQS monitor is within 50 km, and that monitor reports PM2.5 at or above 12 µg/m³. Tracts farther than 50 km from a reporting monitor, or without one, are not treated as supported smoke days. The chart intervals are 95% bootstrap percentile intervals from 300 tract resamples. This does not turn monitor PM2.5 into a tract-level measurement.
