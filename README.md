@@ -24,7 +24,7 @@ Then browse to `http://localhost:4173`.
 
 ## Data status and scientific guardrails
 
-The current interface starts with a clearly labelled **deterministic demo fixture** so that interactions, encodings, and accessibility can be reviewed without misrepresenting synthetic values as measured exposure. It is not a research finding and must not be used to make health claims.
+The deployed dashboard uses a committed **analytical extract** built from the four public datasets named in the abstract: EPA AQS daily PM2.5, NOAA HMS daily smoke polygons, CDC/ATSDR SVI 2022, and 2020 Census TIGER/Line California tracts. The extract covers all 765 June-October dates from 2020 through 2024 and 9,109 tracts that joined to SVI. It is descriptive and must not be used to make health claims.
 
 The reproducible ingestion contract, authoritative sources, field definitions, and transformation rules are in [docs/data-methodology.md](docs/data-methodology.md). The required real-data inputs are:
 
@@ -44,15 +44,16 @@ tests/                 Lightweight regression checks
 index.html             Static application entry point
 ```
 
-## Connecting real data
+## Rebuilding the verified extract
 
-Place the downloaded authoritative inputs on disk, then make an auditable source manifest and AQS monitor-day extract:
+The raw public files are downloaded to an ignored cache and then processed into the committed static extract:
 
 ```powershell
-python scripts/build_dataset.py --aqs path/to/daily_88101_2024.csv --hms-dir path/to/hms --svi path/to/California_SVI_2022.csv --tracts path/to/tl_2020_06_tract.geojson
+python -m pip install geopandas pyogrio scipy
+python scripts/build_real_dataset.py
 ```
 
-This intentionally stops before the spatial join. A plume polygon must not be converted to a ground-level PM2.5 value. Reproject and intersect the geometries, calculate daily nearest-monitor distances, validate gaps, and document the threshold choices before changing the application from its illustrative fixture.
+The processor reprojects geometry to California Albers, intersects NOAA plume polygons with tracts, calculates each tract's distance to the nearest same-day reporting AQS monitor, records all missing HMS dates, and calculates SVI-group bootstrap intervals. A smoke day requires an HMS plume intersection, a nearest same-day AQS PM2.5 reading of at least 12 µg/m³, and a monitor within 50 km. A plume polygon is never converted to a tract PM2.5 estimate.
 
 Use [the usability-study protocol](docs/usability-study.md) to test the linked views with classmates and record revisions.
 

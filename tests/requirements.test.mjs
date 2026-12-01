@@ -46,3 +46,15 @@ test('real-data workflow preserves the measurement/plume distinction', async () 
   assert.match(script, /spatial joins not yet performed/);
   assert.match(script, /nearest-monitor distance/);
 });
+
+test('deployed dashboard consumes the abstract-specified analytical extract', async () => {
+  const source = await readFile(new URL('../src/real-app.js', import.meta.url), 'utf8');
+  const page = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const data = await readFile(new URL('../data/processed/dashboard-data.json', import.meta.url), 'utf8');
+  assert.match(page, /real-app\.js/);
+  assert.match(source, /dashboard-data\.json/);
+  assert.match(source, /HMS plume intersects a tract/);
+  assert.match(source, /95% bootstrap interval/);
+  assert.match(data, /analytical extract built from the four abstract-specified public sources/);
+  assert.doesNotMatch(page, /Prototype data/);
+});
