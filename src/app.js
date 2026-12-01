@@ -36,6 +36,14 @@ function setPlaying(playing) {
 }
 function update(change) {
   Object.assign(state, change);
+  // Keep the place and vulnerability controls speaking about the same community.
+  // A group selection chooses a representative tract; choosing a tract updates its group.
+  if ('group' in change && !('tractId' in change) && state.group !== 'all') {
+    state.tractId = TRACTS.find((tract) => tract.sviQuartile === Number(state.group)).id;
+  }
+  if ('tractId' in change && !('group' in change)) {
+    state.group = String(selectedTract().sviQuartile);
+  }
   range.value = String(state.dateIndex); $('#tractSelect').value = state.tractId; $('#groupSelect').value = state.group;
   render();
 }
