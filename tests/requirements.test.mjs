@@ -14,6 +14,7 @@ test('comparison chart scales to its data and filters the coordinated views', as
   assert.match(source, /const ceiling = Math\.ceil\(Math\.max/);
   assert.match(source, /data-quartile/);
   assert.match(source, /chartReset/);
+  assert.match(source, /tractId: TRACTS\.find/);
   assert.doesNotMatch(source, /const max = 150/);
 });
 
