@@ -12,6 +12,7 @@ const SVI_COLORS = ['#cfe9f0', '#8ec5d6', '#4f99b6', '#195d83'];
 const dates = [];
 for (let year = 2020; year <= 2024; year += 1) for (let month = 5; month <= 9; month += 1) for (let day = 1; day <= new Date(Date.UTC(year, month + 1, 0)).getUTCDate(); day += 1) dates.push(new Date(Date.UTC(year, month, day)));
 const state = { dateIndex: 0, tractId: TRACTS[0].id, group: 'all', playing: false, timer: null, story: 'smoke' };
+const calendarState = { tractId: null, dateIndex: null };
 const $ = (selector) => document.querySelector(selector);
 const range = $('#dateRange');
 range.max = String(dates.length - 1);
@@ -28,6 +29,9 @@ function record(dateIndex, tract) {
 function plumeName(density) { return ['No visible plume', 'Light plume', 'Medium plume', 'Dense plume'][density]; }
 function coverageName(distance) { return distance >= 25 ? 'Limited' : 'Nearby'; }
 function coverageText(distance) { return distance >= 25 ? 'Hatched: farther than 25 km' : 'Monitor is within 25 km'; }
+// Pre-aggregate the fixture by tract. During playback, only the two tiles whose
+// selected state changes need a DOM update rather than reconstructing 765 cells.
+const calendarSummaries = Object.fromEntries(TRACTS.map((tract) => [tract.id, dates.map((_, index) => record(index, tract))]));
 function setPlaying(playing) {
   state.playing = playing;
   const button = $('#playButton'); button.setAttribute('aria-pressed', String(playing)); button.innerHTML = playing ? '<span aria-hidden="true">Ⅱ</span> Pause' : '<span aria-hidden="true">▶</span> Play';
@@ -93,8 +97,28 @@ function renderMap() {
 }
 function renderCalendar() {
   const container = $('#calendar'); const tract = selectedTract();
-  container.innerHTML = dates.map((date, index) => { const r = record(index, tract); const selected = index === state.dateIndex; return `<button class="day ${selected ? 'is-selected' : ''}" type="button" data-day="${index}" data-month-start="${date.getUTCDate() === 1}" style="background:hsl(273 40% ${95 - r.composite * .47}%)" aria-label="${prettyDate(date)}: prototype signal ${r.composite}${selected ? ', selected' : ''}" aria-pressed="${selected}"></button>`; }).join('');
-  container.querySelectorAll('[data-day]').forEach((node) => node.addEventListener('click', () => update({ dateIndex: Number(node.dataset.day) })));
+  if (!container.children.length) {
+    container.innerHTML = dates.map((date, index) => `<button class="day" type="button" data-day="${index}" data-month-start="${date.getUTCDate() === 1}"></button>`).join('');
+    container.querySelectorAll('[data-day]').forEach((node) => node.addEventListener('click', () => update({ dateIndex: Number(node.dataset.day) })));
+  }
+  const tiles = container.querySelectorAll('[data-day]');
+  const updateTileSummary = (tile, index) => {
+    const summary = calendarSummaries[tract.id][index];
+    const label = `${prettyDate(dates[index])} — ${tract.name} daily smoke-context summary: prototype composite ${summary.composite}/100; ${plumeName(summary.plumeDensity)}; illustrative PM2.5 ${summary.pm25} µg/m³; ${coverageName(tract.nearestMonitorKm).toLowerCase()} monitor coverage (${tract.nearestMonitorKm} km).`;
+    tile.style.background = `hsl(273 40% ${95 - summary.composite * .47}%)`;
+    tile.title = label;
+    tile.setAttribute('aria-label', label);
+  };
+  const tractChanged = calendarState.tractId !== tract.id;
+  if (tractChanged) tiles.forEach(updateTileSummary);
+  if (tractChanged || calendarState.dateIndex === null) {
+    tiles.forEach((tile, index) => { const selected = index === state.dateIndex; tile.classList.toggle('is-selected', selected); tile.setAttribute('aria-pressed', String(selected)); });
+  } else if (calendarState.dateIndex !== state.dateIndex) {
+    const previous = tiles[calendarState.dateIndex]; const next = tiles[state.dateIndex];
+    previous.classList.remove('is-selected'); previous.setAttribute('aria-pressed', 'false');
+    next.classList.add('is-selected'); next.setAttribute('aria-pressed', 'true');
+  }
+  calendarState.tractId = tract.id; calendarState.dateIndex = state.dateIndex;
 }
 function renderComparison() {
   const svg = $('#comparison');

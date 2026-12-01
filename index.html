@@ -83,7 +83,7 @@
           <article class="panel timeline-panel">
             <div class="panel-title"><div><span class="panel-number">02</span><div><p>Time</p><h3>When does the signal return?</h3></div></div><button class="panel-help" type="button" data-help="calendar" aria-label="Explain the timeline">?</button></div>
             <div class="timeline-head"><p id="timelineContext">Daily signal for selected tract</p><div class="scale" aria-label="Timeline color scale"><span>Lower</span><i></i><span>Higher</span></div></div>
-            <div id="calendar" class="calendar" role="grid" aria-label="Daily smoke signal timeline"></div>
+            <div id="calendar" class="calendar" role="grid" aria-label="Daily smoke-context summaries for the selected tract"></div>
             <div class="timeline-legend"><span><b></b>Each tile is one day</span><span><b class="outline"></b>Month begins</span><span><b class="selected-tile"></b>Selected day</span></div>
             <p class="panel-caption">Click any tile to make it the selected day. This color is a design-test composite, not a tract-level exposure measurement.</p>
           </article>
@@ -92,7 +92,7 @@
             <div class="panel-title"><div><span class="panel-number">03</span><div><p>Community</p><h3>How do groups compare?</h3></div></div><button class="panel-help" type="button" data-help="chart" aria-label="Explain the comparison">?</button></div>
             <div class="chart-intro"><div><p id="chartSummary">Illustrative smoke-day totals across the 765-day study window.</p><span id="chartFocus">Choose a bar to focus every view on that vulnerability group.</span></div><button id="chartReset" class="chart-reset" type="button" hidden>Show all groups</button></div>
             <div class="chart-stage"><svg id="comparison" viewBox="0 0 680 340" role="img" aria-labelledby="comparisonTitle comparisonDesc"><title id="comparisonTitle">Smoke days by SVI quartile</title><desc id="comparisonDesc">A bar chart comparing illustrative smoke-day counts across four social vulnerability groups. Select a bar to focus the rest of the dashboard on its group.</desc></svg></div>
-            <div class="chart-legend" aria-label="Comparison chart legend"><span><i class="legend-bar"></i>Illustrative smoke-day total</span><span><i class="legend-interval"></i>Demonstration range</span><span><i class="legend-select"></i>Click a bar to filter</span></div>
+            <div class="chart-legend" aria-label="Comparison chart legend"><span><i class="legend-ramp"></i>SVI: lower vulnerability → higher vulnerability</span><span><i class="legend-interval"></i>Demonstration range</span><span><i class="legend-select"></i>Click a bar to filter</span></div>
             <p class="panel-caption">The range marks a design-test interval. This comparison is descriptive, not evidence that vulnerability causes exposure.</p>
           </article>
         </section>
