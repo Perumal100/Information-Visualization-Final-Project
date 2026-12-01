@@ -90,9 +90,10 @@
 
           <article class="panel compare-panel">
             <div class="panel-title"><div><span class="panel-number">03</span><div><p>Community</p><h3>How do groups compare?</h3></div></div><button class="panel-help" type="button" data-help="chart" aria-label="Explain the comparison">?</button></div>
-            <div class="chart-intro"><p>Estimated fixture smoke days across the full 765-day study window.</p><span>Bars dim when you highlight another group.</span></div>
-            <svg id="comparison" viewBox="0 0 620 310" role="img" aria-labelledby="comparisonTitle comparisonDesc"><title id="comparisonTitle">Smoke days by SVI quartile</title><desc id="comparisonDesc">A bar chart comparing illustrative smoke-day counts across four social vulnerability groups, with error bars.</desc></svg>
-            <p class="panel-caption">The error bars show a demonstration confidence interval. The chart is descriptive, not evidence that vulnerability causes exposure.</p>
+            <div class="chart-intro"><div><p id="chartSummary">Illustrative smoke-day totals across the 765-day study window.</p><span id="chartFocus">Choose a bar to focus every view on that vulnerability group.</span></div><button id="chartReset" class="chart-reset" type="button" hidden>Show all groups</button></div>
+            <div class="chart-stage"><svg id="comparison" viewBox="0 0 680 340" role="img" aria-labelledby="comparisonTitle comparisonDesc"><title id="comparisonTitle">Smoke days by SVI quartile</title><desc id="comparisonDesc">A bar chart comparing illustrative smoke-day counts across four social vulnerability groups. Select a bar to focus the rest of the dashboard on its group.</desc></svg></div>
+            <div class="chart-legend" aria-label="Comparison chart legend"><span><i class="legend-bar"></i>Illustrative smoke-day total</span><span><i class="legend-interval"></i>Demonstration range</span><span><i class="legend-select"></i>Click a bar to filter</span></div>
+            <p class="panel-caption">The range marks a design-test interval. This comparison is descriptive, not evidence that vulnerability causes exposure.</p>
           </article>
         </section>
       </section>

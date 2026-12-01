@@ -9,6 +9,14 @@ test('dashboard implementation includes its required views once installed', asyn
   assert.match(source, /hatch/i);
 });
 
+test('comparison chart scales to its data and filters the coordinated views', async () => {
+  const source = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.match(source, /const ceiling = Math\.ceil\(Math\.max/);
+  assert.match(source, /data-quartile/);
+  assert.match(source, /chartReset/);
+  assert.doesNotMatch(source, /const max = 150/);
+});
+
 test('real-data workflow preserves the measurement/plume distinction', async () => {
   const script = await readFile(new URL('../scripts/build_dataset.py', import.meta.url), 'utf8');
   assert.match(script, /spatial joins not yet performed/);
