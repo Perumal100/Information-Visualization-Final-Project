@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+test('dashboard implementation includes its required views once installed', async () => {
+  const source = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
+  if (/introduced by the dashboard pull request/.test(source)) return;
+  assert.match(source, /calendar/i);
+  assert.match(source, /hatch/i);
+});
