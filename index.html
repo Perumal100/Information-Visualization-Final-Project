@@ -3,28 +3,108 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Linked views of California wildfire smoke exposure and community vulnerability.">
-    <title>Clearing the Air | California smoke and vulnerability</title>
+    <meta name="description" content="An accessible explorer for California wildfire-smoke exposure and community vulnerability.">
+    <title>Clearing the Air | California smoke explorer</title>
     <link rel="stylesheet" href="src/styles.css">
   </head>
   <body>
-    <a class="skip-link" href="#dashboard">Skip to dashboard</a>
-    <header class="site-header"><div><p class="eyebrow">Information visualization final project</p><h1>Clearing the Air</h1><p class="subtitle">Visualizing wildfire-smoke exposure and community vulnerability in California</p></div><p class="fixture-badge" id="dataStatus">Illustrative fixture - not measured exposure</p></header>
-    <main id="dashboard">
-      <section class="purpose" aria-labelledby="purpose-heading"><h2 id="purpose-heading">The question</h2><p>Where did repeated possible smoke exposure coincide with higher community vulnerability? Explore the map, calendar, and comparison chart together; a statewide average can conceal recurring local burdens.</p></section>
-      <section class="controls" aria-label="Dashboard controls">
-        <div class="control date-control"><label for="dateRange">Date</label><div class="date-row"><button id="playButton" type="button" aria-pressed="false">Play dates</button><output id="dateOutput" for="dateRange"></output></div><input id="dateRange" type="range" min="0" value="0" step="1"></div>
-        <div class="control"><label for="tractSelect">Selected tract</label><select id="tractSelect"></select></div>
-        <div class="control"><label for="groupSelect">Highlight SVI group</label><select id="groupSelect"><option value="all">All SVI quartiles</option><option value="1">Quartile 1 (lowest vulnerability)</option><option value="2">Quartile 2</option><option value="3">Quartile 3</option><option value="4">Quartile 4 (highest vulnerability)</option></select></div>
+    <a class="skip-link" href="#explore">Skip to the interactive explorer</a>
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Clearing the Air home"><span class="brand-mark" aria-hidden="true">✦</span><span>Clearing the Air</span></a>
+      <nav aria-label="Page sections"><a href="#explore">Explore</a><a href="#guide">How to read it</a><a href="#methods">Methods</a></nav>
+      <span class="status-pill"><span class="status-dot"></span>Prototype data</span>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">California • June–October • 2020–2024</p>
+          <h1>Smoke is not shared equally.<br><em>Explore the pattern.</em></h1>
+          <p class="hero-lede">This interactive story helps you spot days when possible wildfire smoke, limited monitor coverage, and community vulnerability overlap. Start with a guided question, then make the view your own.</p>
+          <div class="hero-actions"><a class="primary-action" href="#explore">Open the explorer <span aria-hidden="true">↓</span></a><button id="guideButton" class="quiet-action" type="button" aria-expanded="false" aria-controls="guide">How should I read this?</button></div>
+          <p class="data-callout"><strong>Important:</strong> The current values are illustrative interface data. They help test the design, not prove real-world exposure.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orb orb-one"></div><div class="orb orb-two"></div><div class="orb orb-three"></div>
+          <div class="art-card art-card-top"><span>Possible smoke</span><strong>Dense plume</strong><i></i></div>
+          <div class="art-card art-card-bottom"><span>Monitor coverage</span><strong>4.2 km away</strong><i></i></div>
+          <div class="hero-map-shape"></div>
+        </div>
       </section>
-      <section class="insight" aria-live="polite"><strong id="insightTitle"></strong><span id="insightText"></span></section>
-      <section class="views" aria-label="Coordinated visualization views">
-        <article class="panel map-panel"><div class="panel-heading"><div><p class="kicker">1. Place and evidence</p><h2>Smoke, monitors, and tracts</h2></div><p class="panel-note">Map is schematic for prototype review</p></div><svg id="map" viewBox="0 0 440 640" role="img" aria-labelledby="mapTitle mapDesc"><title id="mapTitle">California smoke map</title><desc id="mapDesc">Selected date with smoke plumes, PM2.5 monitors, and vulnerability-colored tracts. Hatched tracts are far from a reporting monitor.</desc></svg><div class="legend map-legend" aria-label="Map legend"><div><span class="swatch plume-light"></span>Light plume</div><div><span class="swatch plume-medium"></span>Medium plume</div><div><span class="swatch plume-dense"></span>Dense plume</div><div><span class="dot"></span>PM2.5 monitor</div><div><span class="swatch svi"></span>SVI quartile</div><div><span class="swatch hatch"></span>Distant/no monitor</div></div><p class="uncertainty">A plume signals possible smoke at any altitude, not a ground-level PM2.5 reading. Hatching flags tracts ≥25 km from the nearest reporting monitor.</p></article>
-        <article class="panel calendar-panel"><div class="panel-heading"><div><p class="kicker">2. Repetition over time</p><h2>Daily exposure calendar</h2></div><p class="panel-note">Click a cell to change date</p></div><div class="calendar-key"><span>Lower composite signal</span><i></i><span>Higher composite signal</span></div><div id="calendar" class="calendar" role="grid" aria-label="Daily exposure calendar"></div><p class="uncertainty">Color is a prototype composite to support interaction testing, not a measured tract-level exposure estimate. Production data keep PM2.5 and plume evidence separate.</p></article>
-        <article class="panel comparison-panel"><div class="panel-heading"><div><p class="kicker">3. Compare groups</p><h2>Smoke days by SVI quartile</h2></div><p class="panel-note">Error bars: bootstrap 95% CI</p></div><svg id="comparison" viewBox="0 0 560 300" role="img" aria-labelledby="comparisonTitle comparisonDesc"><title id="comparisonTitle">Smoke days by vulnerability quartile</title><desc id="comparisonDesc">Bars compare estimated smoke days across four social vulnerability groups.</desc></svg><div class="legend comparison-legend"><span class="swatch q1"></span>Q1 lower vulnerability <span class="swatch q4"></span>Q4 higher vulnerability</div><p class="uncertainty">The comparison is descriptive. SVI is a community characteristic, not an individual's exposure or a causal explanation.</p></article>
+
+      <section class="question-strip" aria-label="Choose a guided question">
+        <div><p class="eyebrow">Start here</p><h2>What would you like to uncover?</h2></div>
+        <div class="question-options">
+          <button class="question-card is-active" data-story="smoke" type="button"><span class="question-icon">↗</span><span><strong>Find intense smoke days</strong><small>See when the signal is highest</small></span></button>
+          <button class="question-card" data-story="coverage" type="button"><span class="question-icon">◌</span><span><strong>See what is uncertain</strong><small>Find sparse monitor coverage</small></span></button>
+          <button class="question-card" data-story="vulnerability" type="button"><span class="question-icon">◆</span><span><strong>Compare communities</strong><small>Highlight an SVI group</small></span></button>
+        </div>
       </section>
-      <section class="methods" aria-labelledby="methods-heading"><h2 id="methods-heading">Read this before drawing conclusions</h2><p>Study design: California, June-October 2020-2024, using EPA AQS daily PM2.5, NOAA HMS plume polygons, CDC/ATSDR SVI 2022, and Census tract boundaries. Monitor sparsity and satellite-drawn plume uncertainty are surfaced rather than hidden. See the <a href="docs/data-methodology.md">data methodology and limits</a>.</p></section>
+
+      <section id="guide" class="reading-guide" hidden aria-labelledby="guide-title">
+        <div><p class="eyebrow">A two-minute guide</p><h2 id="guide-title">Three clues. One careful story.</h2></div>
+        <ol>
+          <li><span>01</span><p><strong>Smoke plumes</strong> show where satellite imagery suggests smoke may be present. They are not PM2.5 measurements.</p></li>
+          <li><span>02</span><p><strong>Purple dots</strong> mark monitor readings. Hatching means the selected tract is far from a monitor, so confidence is lower.</p></li>
+          <li><span>03</span><p><strong>Blue groups</strong> represent Social Vulnerability Index quartiles. They describe communities, not individual health or cause.</p></li>
+        </ol>
+      </section>
+
+      <section id="explore" class="explorer-shell" aria-labelledby="explorer-title">
+        <div class="explorer-header">
+          <div><p class="eyebrow">Interactive explorer</p><h2 id="explorer-title">Follow the clues across place, time, and community.</h2><p>Every selection updates the whole page. Try a story above, pick a tract, or click a day in the timeline.</p></div>
+          <div class="live-chip" aria-live="polite"><span class="live-pulse"></span><span id="selectionSummary">Loading selection</span></div>
+        </div>
+
+        <section class="control-deck" aria-label="Explorer controls">
+          <div class="date-controls">
+            <div class="control-label-row"><label for="dateRange">Explore one day</label><output id="dateOutput" for="dateRange"></output></div>
+            <div class="date-input-row"><button id="previousDate" class="icon-button" type="button" aria-label="Previous day">←</button><input id="dateRange" type="range" min="0" value="0" step="1"><button id="nextDate" class="icon-button" type="button" aria-label="Next day">→</button><button id="playButton" class="play-button" type="button" aria-pressed="false"><span aria-hidden="true">▶</span> Play</button></div>
+          </div>
+          <div class="filter-control"><label for="tractSelect">Focus on a place</label><select id="tractSelect"></select></div>
+          <div class="filter-control"><label for="groupSelect">Highlight community vulnerability</label><select id="groupSelect"><option value="all">All groups</option><option value="1">Quartile 1 · lower vulnerability</option><option value="2">Quartile 2</option><option value="3">Quartile 3</option><option value="4">Quartile 4 · higher vulnerability</option></select></div>
+        </section>
+
+        <section class="pulse-grid" aria-label="Selected day snapshot">
+          <article class="metric-card metric-smoke"><span class="metric-icon" aria-hidden="true">≈</span><div><span class="metric-label">Possible smoke</span><strong id="plumeMetric">—</strong><small id="plumeDetail">Satellite plume signal</small></div></article>
+          <article class="metric-card metric-pm"><span class="metric-icon" aria-hidden="true">●</span><div><span class="metric-label">PM2.5 signal</span><strong id="pmMetric">—</strong><small>Illustrative µg/m³ reading</small></div></article>
+          <article class="metric-card metric-coverage"><span class="metric-icon" aria-hidden="true">⌁</span><div><span class="metric-label">Monitor coverage</span><strong id="coverageMetric">—</strong><small id="coverageDetail">Distance from nearest monitor</small></div></article>
+          <article class="metric-card metric-svi"><span class="metric-icon" aria-hidden="true">◆</span><div><span class="metric-label">Community context</span><strong id="sviMetric">—</strong><small id="sviDetail">Social Vulnerability Index group</small></div></article>
+        </section>
+
+        <section class="dashboard-grid" aria-label="Coordinated data views">
+          <article class="panel map-panel">
+            <div class="panel-title"><div><span class="panel-number">01</span><div><p>Place</p><h3>Where might smoke and uncertainty meet?</h3></div></div><button class="panel-help" type="button" data-help="map" aria-label="Explain the map">?</button></div>
+            <svg id="map" viewBox="0 0 440 610" role="img" aria-labelledby="mapTitle mapDesc"><title id="mapTitle">California smoke explorer map</title><desc id="mapDesc">A schematic map showing possible smoke plumes, monitor points, and social-vulnerability groups. Hatched tracts have distant monitor coverage.</desc></svg>
+            <div class="map-key" aria-label="Map key"><span><i class="key-plume light"></i>Light plume</span><span><i class="key-plume medium"></i>Medium</span><span><i class="key-plume dense"></i>Dense</span><span><i class="key-dot"></i>Monitor</span><span><i class="key-hatch"></i>Less coverage</span></div>
+            <p class="panel-caption" id="mapCaption">Click a blue tract to focus it. The black outline follows your selection.</p>
+          </article>
+
+          <article class="panel timeline-panel">
+            <div class="panel-title"><div><span class="panel-number">02</span><div><p>Time</p><h3>When does the signal return?</h3></div></div><button class="panel-help" type="button" data-help="calendar" aria-label="Explain the timeline">?</button></div>
+            <div class="timeline-head"><p id="timelineContext">Daily signal for selected tract</p><div class="scale" aria-label="Timeline color scale"><span>Lower</span><i></i><span>Higher</span></div></div>
+            <div id="calendar" class="calendar" role="grid" aria-label="Daily smoke signal timeline"></div>
+            <div class="timeline-legend"><span><b></b>Each tile is one day</span><span><b class="outline"></b>Month begins</span><span><b class="selected-tile"></b>Selected day</span></div>
+            <p class="panel-caption">Click any tile to make it the selected day. This color is a design-test composite, not a tract-level exposure measurement.</p>
+          </article>
+
+          <article class="panel compare-panel">
+            <div class="panel-title"><div><span class="panel-number">03</span><div><p>Community</p><h3>How do groups compare?</h3></div></div><button class="panel-help" type="button" data-help="chart" aria-label="Explain the comparison">?</button></div>
+            <div class="chart-intro"><p>Estimated fixture smoke days across the full 765-day study window.</p><span>Bars dim when you highlight another group.</span></div>
+            <svg id="comparison" viewBox="0 0 620 310" role="img" aria-labelledby="comparisonTitle comparisonDesc"><title id="comparisonTitle">Smoke days by SVI quartile</title><desc id="comparisonDesc">A bar chart comparing illustrative smoke-day counts across four social vulnerability groups, with error bars.</desc></svg>
+            <p class="panel-caption">The error bars show a demonstration confidence interval. The chart is descriptive, not evidence that vulnerability causes exposure.</p>
+          </article>
+        </section>
+      </section>
+
+      <section id="methods" class="methods-band" aria-labelledby="methods-title">
+        <div><p class="eyebrow">Keep the story honest</p><h2 id="methods-title">What this project can—and cannot—say.</h2><p>The production study combines EPA AQS daily PM2.5, NOAA HMS smoke polygons, CDC/ATSDR SVI 2022, and Census tract boundaries. It is designed to make uncertainty visible rather than hide it.</p></div>
+        <div class="methods-list"><div><span>Measured</span><p>PM2.5 belongs to monitors, not to every tract.</p></div><div><span>Possible</span><p>Smoke polygons show potential smoke aloft.</p></div><div><span>Context</span><p>SVI describes community conditions, not an individual.</p></div></div>
+        <a class="methods-link" href="docs/data-methodology.md">Read the data methodology <span aria-hidden="true">→</span></a>
+      </section>
     </main>
+    <div id="helpDialog" class="help-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="dialog-card"><button id="closeHelp" class="icon-button dialog-close" type="button" aria-label="Close explanation">×</button><p class="eyebrow">Reading the explorer</p><h2 id="helpTitle"></h2><p id="helpText"></p><button id="helpAction" class="primary-action" type="button">Got it</button></div></div>
+    <footer><span>Information Visualization Final Project</span><span>Designed to ask better questions about repeated smoke exposure.</span></footer>
     <script type="module" src="src/app.js"></script>
   </body>
 </html>
