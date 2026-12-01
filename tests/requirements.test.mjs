@@ -30,6 +30,17 @@ test('review feedback is reflected in ordered color, calendar detail, and playba
   assert.match(source, /only the two tiles whose/);
 });
 
+test('professional chart labels and learning controls remain functional', async () => {
+  const source = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
+  const page = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(source, /const openGuide = \(\) =>/);
+  assert.match(source, /#navGuide/);
+  assert.match(source, /value-backplate/);
+  assert.match(source, /y\(value\.high\) - 14/);
+  assert.match(page, /Learn how to read this/);
+  assert.match(page, /brand-mark.*<svg/);
+});
+
 test('real-data workflow preserves the measurement/plume distinction', async () => {
   const script = await readFile(new URL('../scripts/build_dataset.py', import.meta.url), 'utf8');
   assert.match(script, /spatial joins not yet performed/);

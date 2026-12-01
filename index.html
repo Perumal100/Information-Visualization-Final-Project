@@ -10,8 +10,8 @@
   <body>
     <a class="skip-link" href="#explore">Skip to the interactive explorer</a>
     <header class="topbar">
-      <a class="brand" href="#top" aria-label="Clearing the Air home"><span class="brand-mark" aria-hidden="true">✦</span><span>Clearing the Air</span></a>
-      <nav aria-label="Page sections"><a href="#explore">Explore</a><a href="#guide">How to read it</a><a href="#methods">Methods</a></nav>
+      <a class="brand" href="#top" aria-label="Clearing the Air home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M5 20c4-7 9 3 14-6 2-4 4-6 8-7"/><path d="M6 25c5-4 9 3 14-3 2-3 4-4 7-5"/><circle cx="9" cy="10" r="3"/></svg></span><span>Clearing the Air</span></a>
+      <nav aria-label="Page sections"><a href="#explore">Explore</a><button id="navGuide" type="button">Learn how to read it</button><a href="#methods">Methods</a></nav>
       <span class="status-pill"><span class="status-dot"></span>Prototype data</span>
     </header>
 
@@ -21,7 +21,7 @@
           <p class="eyebrow">California • June–October • 2020–2024</p>
           <h1>Smoke is not shared equally.<br><em>Explore the pattern.</em></h1>
           <p class="hero-lede">This interactive story helps you spot days when possible wildfire smoke, limited monitor coverage, and community vulnerability overlap. Start with a guided question, then make the view your own.</p>
-          <div class="hero-actions"><a class="primary-action" href="#explore">Open the explorer <span aria-hidden="true">↓</span></a><button id="guideButton" class="quiet-action" type="button" aria-expanded="false" aria-controls="guide">How should I read this?</button></div>
+          <div class="hero-actions"><a class="primary-action" href="#explore">Open the explorer <span aria-hidden="true">↓</span></a><button id="guideButton" class="quiet-action" type="button" aria-expanded="false" aria-controls="guide">Learn how to read this</button></div>
           <p class="data-callout"><strong>Important:</strong> The current values are illustrative interface data. They help test the design, not prove real-world exposure.</p>
         </div>
         <div class="hero-art" aria-hidden="true">
@@ -73,14 +73,14 @@
         </section>
 
         <section class="dashboard-grid" aria-label="Coordinated data views">
-          <article class="panel map-panel">
+          <article class="panel map-panel section-place">
             <div class="panel-title"><div><span class="panel-number">01</span><div><p>Place</p><h3>Where might smoke and uncertainty meet?</h3></div></div><button class="panel-help" type="button" data-help="map" aria-label="Explain the map">?</button></div>
             <svg id="map" viewBox="0 0 440 610" role="img" aria-labelledby="mapTitle mapDesc"><title id="mapTitle">California smoke explorer map</title><desc id="mapDesc">A schematic map showing possible smoke plumes, monitor points, and social-vulnerability groups. Hatched tracts have distant monitor coverage.</desc></svg>
             <div class="map-key" aria-label="Map key"><span><i class="key-plume light"></i>Light plume</span><span><i class="key-plume medium"></i>Medium</span><span><i class="key-plume dense"></i>Dense</span><span><i class="key-dot"></i>Monitor</span><span><i class="key-hatch"></i>Less coverage</span></div>
             <p class="panel-caption" id="mapCaption">Click a blue tract to focus it. The black outline follows your selection.</p>
           </article>
 
-          <article class="panel timeline-panel">
+          <article class="panel timeline-panel section-time">
             <div class="panel-title"><div><span class="panel-number">02</span><div><p>Time</p><h3>When does the signal return?</h3></div></div><button class="panel-help" type="button" data-help="calendar" aria-label="Explain the timeline">?</button></div>
             <div class="timeline-head"><p id="timelineContext">Daily signal for selected tract</p><div class="scale" aria-label="Timeline color scale"><span>Lower</span><i></i><span>Higher</span></div></div>
             <div id="calendar" class="calendar" role="grid" aria-label="Daily smoke-context summaries for the selected tract"></div>
@@ -88,7 +88,7 @@
             <p class="panel-caption">Click any tile to make it the selected day. This color is a design-test composite, not a tract-level exposure measurement.</p>
           </article>
 
-          <article class="panel compare-panel">
+          <article class="panel compare-panel section-community">
             <div class="panel-title"><div><span class="panel-number">03</span><div><p>Community</p><h3>How do groups compare?</h3></div></div><button class="panel-help" type="button" data-help="chart" aria-label="Explain the comparison">?</button></div>
             <div class="chart-intro"><div><p id="chartSummary">Illustrative smoke-day totals across the 765-day study window.</p><span id="chartFocus">Choose a bar to focus every view on that vulnerability group.</span></div><button id="chartReset" class="chart-reset" type="button" hidden>Show all groups</button></div>
             <div class="chart-stage"><svg id="comparison" viewBox="0 0 680 340" role="img" aria-labelledby="comparisonTitle comparisonDesc"><title id="comparisonTitle">Smoke days by SVI quartile</title><desc id="comparisonDesc">A bar chart comparing illustrative smoke-day counts across four social vulnerability groups. Select a bar to focus the rest of the dashboard on its group.</desc></svg></div>
@@ -106,6 +106,6 @@
     </main>
     <div id="helpDialog" class="help-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="dialog-card"><button id="closeHelp" class="icon-button dialog-close" type="button" aria-label="Close explanation">×</button><p class="eyebrow">Reading the explorer</p><h2 id="helpTitle"></h2><p id="helpText"></p><button id="helpAction" class="primary-action" type="button">Got it</button></div></div>
     <footer><span>Information Visualization Final Project</span><span>Designed to ask better questions about repeated smoke exposure.</span></footer>
-    <script type="module" src="src/app.js?v=875d745"></script>
+    <script type="module" src="src/app.js?v=chart-guide-logo"></script>
   </body>
 </html>
