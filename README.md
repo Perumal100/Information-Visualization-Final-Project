@@ -44,6 +44,18 @@ tests/                 Lightweight regression checks
 index.html             Static application entry point
 ```
 
+## Connecting real data
+
+Place the downloaded authoritative inputs on disk, then make an auditable source manifest and AQS monitor-day extract:
+
+```powershell
+python scripts/build_dataset.py --aqs path/to/daily_88101_2024.csv --hms-dir path/to/hms --svi path/to/California_SVI_2022.csv --tracts path/to/tl_2020_06_tract.geojson
+```
+
+This intentionally stops before the spatial join. A plume polygon must not be converted to a ground-level PM2.5 value. Reproject and intersect the geometries, calculate daily nearest-monitor distances, validate gaps, and document the threshold choices before changing the application from its illustrative fixture.
+
+Use [the usability-study protocol](docs/usability-study.md) to test the linked views with classmates and record revisions.
+
 ## Sources
 
 The project design follows the supplied abstract and cites Casey et al. (2024), Rice et al. (2025), and AirNow's Fire and Smoke Map FAQ (2021). Data URLs and attribution requirements are recorded in [docs/data-methodology.md](docs/data-methodology.md).

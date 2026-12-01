@@ -8,3 +8,9 @@ test('dashboard implementation includes its required views once installed', asyn
   assert.match(source, /calendar/i);
   assert.match(source, /hatch/i);
 });
+
+test('real-data workflow preserves the measurement/plume distinction', async () => {
+  const script = await readFile(new URL('../scripts/build_dataset.py', import.meta.url), 'utf8');
+  assert.match(script, /spatial joins not yet performed/);
+  assert.match(script, /nearest-monitor distance/);
+});
