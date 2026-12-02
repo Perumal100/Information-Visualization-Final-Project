@@ -109,6 +109,7 @@ async function boot() {
     TRACTS = DATA.tracts.map((tract) => ({ ...tract, sviQuartile: tract.svi_quartile }));
     calendarSummaries = Object.fromEntries(TRACTS.map((tract) => [tract.id, tract.records])); state.tractId = TRACTS[0].id; range.max = String(dates.length - 1);
     $('#dataStatus').textContent = 'Verified public data'; $('#dataCallout').innerHTML = '<strong>Data note:</strong> EPA AQS readings stay at monitors; HMS plumes indicate possible smoke aloft. The dashboard makes monitor coverage visible instead of estimating unmeasured tract PM2.5.';
+    $('#scopeDates').textContent = DATA.scope.dates.toLocaleString(); $('#scopeTracts').textContent = DATA.scope.tracts.toLocaleString(); $('#scopeGroups').textContent = DATA.quartile_summary.length; $('#scopeRule').textContent = '12 µg/m³';
     $('#chartSummary').textContent = `Mean monitor-supported smoke days across ${DATA.scope.tracts.toLocaleString()} matched California tracts, June–October 2020–2024.`;
     setupControls(); render();
   } catch (error) { $('#dataStatus').textContent = 'Data load error'; $('#dataCallout').textContent = `The verified analytical extract could not load: ${error.message}`; console.error(error); }
