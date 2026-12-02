@@ -27,9 +27,20 @@
         <div class="hero-art" aria-hidden="true">
           <div class="orb orb-one"></div><div class="orb orb-two"></div><div class="orb orb-three"></div>
           <div class="art-card art-card-top"><span>Possible smoke</span><strong>Dense plume</strong><i></i></div>
-          <div class="art-card art-card-bottom"><span>Monitor coverage</span><strong>4.2 km away</strong><i></i></div>
+          <div class="art-card art-card-bottom"><span>Monitor coverage</span><strong>Shown, never hidden</strong><i></i></div>
           <div class="hero-map-shape"></div>
         </div>
+      </section>
+
+      <section class="evidence-band" aria-labelledby="evidence-title">
+        <div class="evidence-intro"><p class="eyebrow">How to read the evidence</p><h2 id="evidence-title">One question. Four distinct kinds of evidence.</h2><p>Follow the colors from measurement to interpretation. They are deliberately kept separate so a possible plume is never presented as a measured tract exposure.</p></div>
+        <div class="evidence-cards">
+          <article class="evidence-card evidence-measured"><span>Measured</span><h3>EPA AQS PM2.5</h3><p>Daily readings at reporting monitors.</p></article>
+          <article class="evidence-card evidence-possible"><span>Possible</span><h3>NOAA HMS smoke</h3><p>Satellite-interpreted plumes, not ground readings.</p></article>
+          <article class="evidence-card evidence-coverage"><span>Uncertainty</span><h3>Monitor distance</h3><p>Hatching marks limited or absent same-day coverage.</p></article>
+          <article class="evidence-card evidence-context"><span>Context</span><h3>CDC/ATSDR SVI</h3><p>Community conditions, not individual outcomes.</p></article>
+        </div>
+        <dl class="study-facts" aria-label="Study scale"><div><dt id="scopeDates">765</dt><dd>study days</dd></div><div><dt id="scopeTracts">9,109</dt><dd>matched tracts</dd></div><div><dt id="scopeGroups">4</dt><dd>SVI quartiles</dd></div><div><dt id="scopeRule">12 µg/m³</dt><dd>documented threshold</dd></div></dl>
       </section>
 
       <section class="question-strip" aria-label="Choose a guided question">
@@ -75,7 +86,7 @@
         <section class="dashboard-grid" aria-label="Coordinated data views">
           <article class="panel map-panel section-place">
             <div class="panel-title"><div><span class="panel-number">01</span><div><p>Place</p><h3>Where might smoke and uncertainty meet?</h3></div></div><button class="panel-help" type="button" data-help="map" aria-label="Explain the map">?</button></div>
-            <svg id="map" viewBox="0 0 440 610" role="img" aria-labelledby="mapTitle mapDesc"><title id="mapTitle">California smoke explorer map</title><desc id="mapDesc">A schematic map showing possible smoke plumes, monitor points, and social-vulnerability groups. Hatched tracts have distant monitor coverage.</desc></svg>
+            <svg id="map" viewBox="0 0 440 610" role="img" aria-labelledby="mapTitle mapDesc"><title id="mapTitle">California smoke explorer map</title><desc id="mapDesc">A geographic view of the selected date’s NOAA HMS smoke plumes, EPA AQS monitors, and real example Census tracts. Hatched tracts have limited monitor coverage.</desc></svg>
             <div class="map-key" aria-label="Map key"><span><i class="key-plume light"></i>Light plume</span><span><i class="key-plume medium"></i>Medium</span><span><i class="key-plume dense"></i>Dense</span><span><i class="key-dot"></i>Monitor</span><span><i class="key-hatch"></i>Less coverage</span></div>
             <p class="panel-caption" id="mapCaption">Click a blue tract to focus it. The black outline follows your selection.</p>
           </article>
@@ -91,7 +102,7 @@
           <article class="panel compare-panel section-community">
             <div class="panel-title"><div><span class="panel-number">03</span><div><p>Community</p><h3>How do groups compare?</h3></div></div><button class="panel-help" type="button" data-help="chart" aria-label="Explain the comparison">?</button></div>
             <div class="chart-intro"><div><p id="chartSummary">Loading statewide monitor-supported smoke-day summaries.</p><span id="chartFocus">Choose a bar to focus every view on that vulnerability group.</span></div><button id="chartReset" class="chart-reset" type="button" hidden>Show all groups</button></div>
-            <div class="chart-stage"><svg id="comparison" viewBox="0 0 680 340" role="img" aria-labelledby="comparisonTitle comparisonDesc"><title id="comparisonTitle">Smoke days by SVI quartile</title><desc id="comparisonDesc">A bar chart comparing illustrative smoke-day counts across four social vulnerability groups. Select a bar to focus the rest of the dashboard on its group.</desc></svg></div>
+            <div class="chart-stage"><svg id="comparison" viewBox="0 0 680 340" role="img" aria-labelledby="comparisonTitle comparisonDesc"><title id="comparisonTitle">Monitor-supported smoke days by SVI quartile</title><desc id="comparisonDesc">A bar chart comparing mean monitor-supported smoke-day counts across all matched California tracts by SVI quartile. Select a bar to focus the rest of the dashboard on an example group.</desc></svg></div>
             <div class="chart-legend" aria-label="Comparison chart legend"><span><i class="legend-ramp"></i>SVI: lower vulnerability → higher vulnerability</span><span><i class="legend-interval"></i>95% bootstrap interval</span><span><i class="legend-select"></i>Click a bar to filter</span></div>
             <p class="panel-caption">The intervals quantify tract-to-tract variation in the documented smoke-day rule. This descriptive comparison does not establish causation.</p>
           </article>
