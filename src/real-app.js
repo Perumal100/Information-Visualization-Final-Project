@@ -68,6 +68,10 @@ function renderMetrics() {
   $('#coverageMetric').textContent = r.nearest_monitor_km === null ? 'No monitor' : `${r.nearest_monitor_km} km`; $('#coverageDetail').textContent = coverageText(r);
   $('#sviMetric').textContent = `SVI Q${tract.sviQuartile}`; $('#sviDetail').textContent = tract.sviQuartile === 4 ? 'Higher statewide vulnerability group' : tract.sviQuartile === 1 ? 'Lower statewide vulnerability group' : 'Middle statewide vulnerability group';
   $('#mapCaption').textContent = `${tract.name}, ${tract.county}, is selected. Coverage is ${coverageName(r).toLowerCase()} on this date.`; $('#timelineContext').textContent = `Daily HMS, AQS, and coverage summary for ${tract.name}`;
+  const plume = plumeName(r.plume_density); const monitor = r.nearest_monitor_pm25 === null ? 'Not reported' : `${r.nearest_monitor_pm25} µg/m³`;
+  $('#placeEvidenceTitle').textContent = `${tract.name}, ${tract.county}`; $('#placeEvidenceDate').textContent = prettyDate(dates[state.dateIndex]);
+  $('#placeEvidencePlume').textContent = plume; $('#placeEvidencePm').textContent = monitor; $('#placeEvidenceCoverage').textContent = r.nearest_monitor_km === null ? 'No reporting monitor' : `${r.nearest_monitor_km} km`;
+  $('#placeEvidenceSummary').textContent = r.plume_density > 0 ? `${plume} is the possible smoke signal for this date. Compare it with the reporting monitor and distance before interpreting conditions near this tract.` : `No NOAA HMS plume intersects this tract on this date. The monitor and coverage cues remain visible so absence of a plume is not mistaken for a complete exposure estimate.`;
 }
 function svgPath(geometry) {
   const rings = geometry.type === 'Polygon' ? geometry.coordinates : geometry.coordinates.flat();
