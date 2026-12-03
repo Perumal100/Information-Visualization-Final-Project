@@ -18,7 +18,7 @@
     <main id="top">
       <section class="hero">
         <div class="hero-copy">
-          <p class="eyebrow">California • June–October • 2020–2024</p>
+          <p class="eyebrow">California • June-October • 2020-2024</p>
           <h1>Smoke is not shared equally.<br><em>Explore the pattern.</em></h1>
           <p class="hero-lede">This interactive story helps you spot days when possible wildfire smoke, limited monitor coverage, and community vulnerability overlap. Start with a guided question, then make the view your own.</p>
           <div class="hero-actions"><a class="primary-action" href="#explore">Open the explorer <span aria-hidden="true">↓</span></a><button id="guideButton" class="quiet-action" type="button" aria-expanded="false" aria-controls="guide">Learn how to read this</button></div>
@@ -77,10 +77,10 @@
         </section>
 
         <section class="pulse-grid" aria-label="Selected day snapshot">
-          <article class="metric-card metric-smoke"><span class="metric-icon" aria-hidden="true">≈</span><div><span class="metric-label">Possible smoke</span><strong id="plumeMetric">—</strong><small id="plumeDetail">Satellite plume signal</small></div></article>
-          <article class="metric-card metric-pm"><span class="metric-icon" aria-hidden="true">●</span><div><span class="metric-label">PM2.5 signal</span><strong id="pmMetric">—</strong><small id="pmDetail">Nearest reporting monitor</small></div></article>
-          <article class="metric-card metric-coverage"><span class="metric-icon" aria-hidden="true">⌁</span><div><span class="metric-label">Monitor coverage</span><strong id="coverageMetric">—</strong><small id="coverageDetail">Distance from nearest monitor</small></div></article>
-          <article class="metric-card metric-svi"><span class="metric-icon" aria-hidden="true">◆</span><div><span class="metric-label">Community context</span><strong id="sviMetric">—</strong><small id="sviDetail">Social Vulnerability Index group</small></div></article>
+          <article class="metric-card metric-smoke"><span class="metric-icon" aria-hidden="true">≈</span><div><span class="metric-label">Possible smoke</span><strong id="plumeMetric">Loading</strong><small id="plumeDetail">Satellite plume signal</small></div></article>
+          <article class="metric-card metric-pm"><span class="metric-icon" aria-hidden="true">●</span><div><span class="metric-label">PM2.5 signal</span><strong id="pmMetric">Loading</strong><small id="pmDetail">Nearest reporting monitor</small></div></article>
+          <article class="metric-card metric-coverage"><span class="metric-icon" aria-hidden="true">⌁</span><div><span class="metric-label">Monitor coverage</span><strong id="coverageMetric">Loading</strong><small id="coverageDetail">Distance from nearest monitor</small></div></article>
+          <article class="metric-card metric-svi"><span class="metric-icon" aria-hidden="true">◆</span><div><span class="metric-label">Community context</span><strong id="sviMetric">Loading</strong><small id="sviDetail">Social Vulnerability Index group</small></div></article>
         </section>
 
         <section class="dashboard-grid" aria-label="Coordinated data views">
@@ -110,7 +110,7 @@
       </section>
 
       <section id="methods" class="methods-band" aria-labelledby="methods-title">
-        <div><p class="eyebrow">Keep the story honest</p><h2 id="methods-title">What this project can—and cannot—say.</h2><p>The production study combines EPA AQS daily PM2.5, NOAA HMS smoke polygons, CDC/ATSDR SVI 2022, and Census tract boundaries. It is designed to make uncertainty visible rather than hide it.</p></div>
+        <div><p class="eyebrow">Keep the story honest</p><h2 id="methods-title">What this project can and cannot say.</h2><p>The production study combines EPA AQS daily PM2.5, NOAA HMS smoke polygons, CDC/ATSDR SVI 2022, and Census tract boundaries. It is designed to make uncertainty visible rather than hide it.</p></div>
         <div class="methods-list"><div><span>Measured</span><p>PM2.5 belongs to monitors, not to every tract.</p></div><div><span>Possible</span><p>Smoke polygons show potential smoke aloft.</p></div><div><span>Context</span><p>SVI describes community conditions, not an individual.</p></div></div>
         <a class="methods-link" href="docs/data-methodology.md">Read the data methodology <span aria-hidden="true">→</span></a>
       </section>

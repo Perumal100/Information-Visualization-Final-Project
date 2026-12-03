@@ -114,7 +114,7 @@ function renderCalendar() {
   const tiles = container.querySelectorAll('[data-day]');
   const updateTileSummary = (tile, index) => {
     const summary = calendarSummaries[tract.id][index];
-    const label = `${prettyDate(dates[index])} — ${tract.name} daily smoke-context summary: prototype composite ${summary.composite}/100; ${plumeName(summary.plumeDensity)}; illustrative PM2.5 ${summary.pm25} µg/m³; ${coverageName(tract.nearestMonitorKm).toLowerCase()} monitor coverage (${tract.nearestMonitorKm} km).`;
+    const label = `${prettyDate(dates[index])}: ${tract.name} daily smoke-context summary: prototype composite ${summary.composite}/100; ${plumeName(summary.plumeDensity)}; illustrative PM2.5 ${summary.pm25} µg/m³; ${coverageName(tract.nearestMonitorKm).toLowerCase()} monitor coverage (${tract.nearestMonitorKm} km).`;
     tile.style.background = `hsl(273 40% ${95 - summary.composite * .47}%)`;
     tile.title = label;
     tile.setAttribute('aria-label', label);
