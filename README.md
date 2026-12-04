@@ -189,4 +189,4 @@ Please use this project to ask careful questions about patterns in the data, not
 
 ## Project context
 
-Created as the **Information Visualization Final Project**. The dashboard follows the project abstract’s California focus, public data requirements, uncertainty framing, and linked view interaction goals.
+This is my **Information Visualization Final Project**. The dashboard follows the project abstract’s California focus, public data requirements, uncertainty framing, and linked view interaction goals.
