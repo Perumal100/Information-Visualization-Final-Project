@@ -2,7 +2,7 @@
 
 > An interactive California dashboard for exploring possible wildfire smoke, monitor supported PM2.5 observations, monitor coverage, and community vulnerability from June through October, 2020 through 2024.
 
-[View the live dashboard](https://perumal100.github.io/Information%2DVisualization%2DFinal%2DProject/)
+[View the live dashboard](https://perumal100.github.io/Information-Visualization-Final-Project/)
 
 [Read the data methodology](docs/data%2Dmethodology.md)
 
@@ -175,7 +175,7 @@ The [GitHub Pages workflow](.github/workflows/deploy%2Dpages.yml) publishes the 
 
 The site is published through **GitHub Pages**. The deployment workflow runs when changes reach `main`.
 
-Live URL: <https://perumal100.github.io/Information%2DVisualization%2DFinal%2DProject/>
+Live URL: <https://perumal100.github.io/Information-Visualization-Final-Project/>
 
 ## Interpretation limits
 
