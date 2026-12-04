@@ -81,7 +81,7 @@ test('final review improvements keep color meaning, repeated smoke, and keyboard
   assert.match(page, /id="chartFinding"/);
   assert.match(css, /\.key-dot\{background:#243B53\}/);
   assert.match(css, /\.day\.plume-1/);
-  assert.match(css, /\.hero\{min-height:460px/);
+  assert.match(css, /\.hero\{min-height:420px/);
   assert.match(script, /repeated_runs/);
   assert.equal(data.quartile_summary.length, 4);
   assert.ok(data.quartile_summary.every((item) => Number.isFinite(item.mean_smoke_waves) && Number.isFinite(item.wave_ci_low) && Number.isFinite(item.wave_ci_high)));
