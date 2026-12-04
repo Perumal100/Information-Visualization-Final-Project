@@ -55,7 +55,22 @@ test('deployed dashboard consumes the abstract-specified analytical extract', as
   assert.match(source, /dashboard-data\.json/);
   assert.match(source, /HMS plume intersects a tract/);
   assert.match(source, /95% bootstrap interval/);
-  assert.match(source, /const plumeColors = \['#007C7A', '#B54A00', '#F4C542'\]/);
+  assert.match(source, /const plumeColors = \['#007C7A', '#853000', '#F4C542'\]/);
   assert.match(data, /analytical extract built from the four abstract-specified public sources/);
   assert.doesNotMatch(page, /Prototype data/);
+});
+
+test('final review improvements keep color meaning and repeated-smoke evidence explicit', async () => {
+  const source = await readFile(new URL('../src/real-app.js', import.meta.url), 'utf8');
+  const page = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const css = await readFile(new URL('../src/accessibility.css', import.meta.url), 'utf8');
+  assert.match(source, /function repeatedSmokeStats\(tract\)/);
+  assert.match(source, /runs require 2\+ days/);
+  assert.match(source, /#243B53/);
+  assert.match(source, /hsl\(273 40%/);
+  assert.match(page, /Fewer documented signals/);
+  assert.match(page, /More documented signals/);
+  assert.match(page, /id="chartFinding"/);
+  assert.match(css, /\.key-dot\{background:#243B53\}/);
+  assert.match(css, /\.hero\{min-height:460px/);
 });
