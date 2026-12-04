@@ -23,7 +23,7 @@ test('comparison chart scales to its data and filters the coordinated views', as
 test('review feedback is reflected in ordered color, calendar detail, and playback performance', async () => {
   const source = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
   const page = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(source, /const SVI_COLORS = \['#cfe9f0', '#8ec5d6', '#4f99b6', '#195d83'\]/);
+  assert.match(source, /const SVI_COLORS = \['#467A91', '#356D87', '#245A75', '#123F5D'\]/);
   assert.match(page, /lower vulnerability → higher vulnerability/);
   assert.match(source, /const calendarSummaries = Object\.fromEntries/);
   assert.match(source, /daily smoke-context summary/);
