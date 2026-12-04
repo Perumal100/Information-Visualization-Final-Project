@@ -101,11 +101,41 @@ Source fields, transformation rules, provenance expectations, and interpretation
 
 ## Run locally
 
-This is a dependency free static website at runtime. Clone the repository, open its folder, and serve the project root with a local static server. Then open the local address in a modern browser.
+The dashboard is a static website. It needs no runtime package installation, but it must be opened through a local web server because the application fetches its analytical data file.
+
+### Windows quick start
+
+1. Download the final ZIP or clone the repository, then open PowerShell in the project folder.
+2. Confirm that Python is installed with `py --version`.
+3. Start a local server from the project root:
+
+   ```powershell
+   py -m http.server 8000
+   ```
+
+4. Open `http://localhost:8000` in a modern browser.
+5. Keep the PowerShell window open while using the dashboard. Press `Ctrl+C` there when you are finished to stop the server.
+
+Do not double-click `index.html` or open it with a `file:///` address. Browsers can block the dashboard's data request in that mode.
+
+### If Python is unavailable
+
+If Node.js is installed, run this command from the project root instead:
+
+```powershell
+npx serve . -l 8000
+```
+
+Then open `http://localhost:8000`. The first use of `npx serve` may download the small server utility.
 
 ### Verify the application
 
-Run `npm test`, then use the Node syntax checker on the real application script in the source folder.
+Node.js is required only for these checks. From the project root, run:
+
+```powershell
+npm test
+node --check src\real-app.js
+```
 
 The regression checks cover the required views, coordinated filters, ordered SVI colors, clear calendar semantics, responsive playback strategy, evidence distinction, and use of the analytical extract.
 
