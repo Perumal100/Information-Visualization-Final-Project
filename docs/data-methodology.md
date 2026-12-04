@@ -23,7 +23,7 @@ Authoritative locations are EPA AQS AirData downloads, NOAA's HMS Smoke Polygon 
 - `coverage_flag`: `near`, `distant`, or `none`; the map hatches `distant` and `none` tracts.
 - `svi_quartile`: California tract SVI percentile ranked into four equal-sized groups. Keep the raw SVI field alongside the quartile.
 - `smoke_day`: a transparent, documented threshold rule using both a plume intersection and monitor data when available. The production threshold must be stated in the UI and analysis report.
-- `smoke_wave`: a repeated-smoke run of two or more consecutive monitor-supported smoke days within one study season. The selected-place evidence card reports the count of these runs and the longest consecutive run.
+- `smoke_wave`: a repeated-smoke run of two or more consecutive monitor-supported smoke days within one study season. The dashboard reports both the selected-place count and the statewide mean number of runs by SVI quartile.
 
 ## Required processing decisions
 
@@ -32,7 +32,7 @@ Authoritative locations are EPA AQS AirData downloads, NOAA's HMS Smoke Polygon 
 3. Join observations to tracts by spatial operation; preserve one-to-many monitor/tract relationships instead of filling missing tracts with zero.
 4. Convert date boundaries consistently to Pacific Time and record missing HMS/AQS days.
 5. Store separate `measured_pm25`, `plume_presence`, and `coverage_flag` columns. No blended "exposure" value should obscure their different evidentiary status.
-6. Report the number of monitored and unmonitored tracts for each comparison. Error bars in the chart show bootstrap confidence intervals, not individual risk.
+6. Report the number of monitored and unmonitored tracts for each comparison. Error bars in both statewide charts show bootstrap confidence intervals for the mean, not individual risk or tract-to-tract spread.
 
 ## Interpretation limits
 
@@ -40,6 +40,6 @@ Monitor spacing is uneven; distance is an uncertainty cue, not an estimate of er
 
 ## Analytical extract used by the dashboard
 
-`data/processed/dashboard-data.json` is the deployable analytical extract. It covers all 765 June-October dates in 2020-2024, joins 9,109 California 2020 Census tracts to CDC/ATSDR SVI 2022, and retains source-file SHA-256 hashes. The UI displays six real example tracts for readable interaction while the SVI comparison summarizes every matched tract.
+`data/processed/dashboard-data.json` is the deployable analytical extract. It covers all 765 June-October dates in 2020-2024, joins 9,109 California 2020 Census tracts to CDC/ATSDR SVI 2022, and retains source-file SHA-256 hashes. The map displays six real, selected tract centroids for readable interaction; both SVI comparison charts summarize every matched tract.
 
 The documented smoke-day rule is: an HMS plume intersects the tract, the nearest same-day reporting AQS monitor is within 50 km, and that monitor reports PM2.5 at or above 12 µg/m³. Tracts farther than 50 km from a reporting monitor, or without one, are not treated as supported smoke days. The chart intervals are 95% bootstrap percentile intervals from 300 tract resamples. This does not turn monitor PM2.5 into a tract-level measurement.

@@ -174,7 +174,10 @@ def build_dashboard(paths: dict[str, Path], raw_dir: Path, output: Path) -> None
     samples = tracts.loc[sample_index].copy()
     sample_wgs84 = samples.to_crs(4326)
     records: list[list[dict[str, object]]] = [[] for _ in sample_index]
-    counts, plumes, monitor_map, missing_hms = np.zeros(len(tracts), dtype=np.int16), {}, {}, []
+    counts = np.zeros(len(tracts), dtype=np.int16)
+    repeated_runs = np.zeros(len(tracts), dtype=np.int16)
+    current_run = np.zeros(len(tracts), dtype=np.int16)
+    plumes, monitor_map, missing_hms, previous_date = {}, {}, [], None
     for number, current in enumerate(dates, 1):
         key, smoke_path = current.isoformat(), raw_dir / "hms" / str(current.year) / f"hms_smoke{current:%Y%m%d}.zip"
         try:
@@ -185,17 +188,25 @@ def build_dashboard(paths: dict[str, Path], raw_dir: Path, output: Path) -> None
         pm25, distance, monitors = monitor_values(tracts, monitor_days.get(key, pd.DataFrame()))
         supported = np.isfinite(distance) & (distance <= MAX_SUPPORTED_MONITOR_KM)
         smoke_day = (plume.to_numpy() > 0) & supported & (pm25 >= SMOKE_PM25_THRESHOLD)
-        counts, plumes[key], monitor_map[key] = counts + smoke_day, shapes, monitors
+        if previous_date and (current - previous_date).days != 1:
+            repeated_runs += current_run >= 2
+            current_run.fill(0)
+        repeated_runs += (~smoke_day) & (current_run >= 2)
+        current_run = np.where(smoke_day, current_run + 1, 0)
+        counts, plumes[key], monitor_map[key], previous_date = counts + smoke_day, shapes, monitors, current
         for tract_idx, position in sample_positions.items():
             loc = tracts.index.get_loc(tract_idx)
             records[position].append({"date": key, "plume_density": int(plume.iloc[loc]), "nearest_monitor_km": None if not np.isfinite(distance[loc]) else round(float(distance[loc]), 1), "nearest_monitor_pm25": None if not np.isfinite(pm25[loc]) else round(float(pm25[loc]), 1), "coverage_flag": "near" if supported[loc] else ("distant" if np.isfinite(distance[loc]) else "none"), "smoke_day": bool(smoke_day[loc])})
         if number % 10 == 0 or number == len(dates):
             print(f"Processed {number}/{len(dates)} study dates", flush=True)
+    repeated_runs += current_run >= 2
     rng, quartiles = np.random.default_rng(20261118), []
     for quartile in (1, 2, 3, 4):
         values = counts[tracts["svi_quartile"].to_numpy() == quartile].astype(float)
+        waves = repeated_runs[tracts["svi_quartile"].to_numpy() == quartile].astype(float)
         low, high = bootstrap_interval(values, rng)
-        quartiles.append({"quartile": quartile, "mean_smoke_days": round(float(values.mean()), 1), "ci_low": round(low, 1), "ci_high": round(high, 1), "tract_count": int(len(values))})
+        wave_low, wave_high = bootstrap_interval(waves, rng)
+        quartiles.append({"quartile": quartile, "mean_smoke_days": round(float(values.mean()), 1), "ci_low": round(low, 1), "ci_high": round(high, 1), "mean_smoke_waves": round(float(waves.mean()), 1), "wave_ci_low": round(wave_low, 1), "wave_ci_high": round(wave_high, 1), "tract_count": int(len(values))})
     display_tracts = []
     for position, (_, row) in enumerate(samples.iterrows()):
         centroid = sample_wgs84.iloc[position].geometry.centroid

@@ -36,7 +36,7 @@ CDC and ATSDR Social Vulnerability Index data from 2022 provides a tract level v
 
 2020 Census TIGER Line California tract data provides the statewide geographic frame for analysis. A geographic boundary does not establish causation.
 
-The study covers all **765 days** from June 1 through October 31 across 2020 to 2024 and **9,109 matched California census tracts**. The interface displays six geographically located example tracts for readable interaction, while the community comparison summarizes every matched tract in the analytical extract.
+The study covers all **765 days** from June 1 through October 31 across 2020 to 2024 and **9,109 matched California census tracts**. The map displays six selected, real tract centroids for readable interaction, while both community comparisons summarize every matched tract in the analytical extract.
 
 ## Start here
 
@@ -51,15 +51,15 @@ Every selection is coordinated across the dashboard. A chosen calendar day chang
 
 ### California map
 
-The map answers the question, “Where might smoke and uncertainty meet?” Choose a tract or a day. The California outline provides location. Colored plume shapes are NOAA HMS possible smoke. Purple dots are EPA AQS monitor observations. Hatching flags limited monitor coverage.
+The map answers the question, “Where might smoke and uncertainty meet?” Choose a tract or a day. The California outline provides location. Colored and patterned plume shapes are NOAA HMS possible smoke. Dark navy dots are EPA AQS monitor observations. Hatching flags limited monitor coverage. Light-to-dark blue tract squares encode SVI quartiles from lower to higher vulnerability.
 
 ### Daily calendar
 
-The calendar answers the question, “When does the signal return?” Click any date cell. Each cell summarizes the selected tract’s daily plume status, nearest reporting monitor reading, and coverage cue. It is not a tract level PM2.5 value.
+The calendar answers the question, “When does the signal return?” Click any date cell. Each cell’s sequential purple color shows the nearest reporting monitor PM2.5 reading. Its border style shows plume density and hatching shows limited coverage. It is not a tract level PM2.5 value. After focusing a tile, use the arrow keys to move across the calendar.
 
 ### Community comparison
 
-The chart answers the question, “How do groups compare?” Click an SVI quartile bar. Bars summarize mean monitor supported smoke days across all matched tracts. The ordered SVI quartiles use one sequential color ramp from lower to higher vulnerability.
+The paired charts answer the questions, “How do groups compare?” and “Which groups experience repeated smoke runs?” Click an SVI quartile bar. The upper chart summarizes mean monitor supported smoke days and the lower chart summarizes mean repeated smoke runs across all matched tracts. The ordered SVI quartiles use one sequential color ramp from lower to higher vulnerability.
 
 ### Selected place evidence
 
@@ -73,18 +73,18 @@ A tract is counted as a **monitor supported smoke day** only when all three cond
 2. The nearest same day reporting AQS monitor is within 50 km.
 3. That monitor reports PM2.5 at or above 12 micrograms per cubic meter.
 
-This rule deliberately does not convert a smoke plume into a tract level PM2.5 estimate. The comparison chart presents 95% bootstrap percentile intervals from 300 tract resamples to show tract to tract variation rather than false precision.
+This rule deliberately does not convert a smoke plume into a tract level PM2.5 estimate. Both comparison charts present 95% bootstrap percentile confidence intervals for the statewide mean from 300 tract resamples.
 
 ## Design and performance decisions
 
 The project addresses the review feedback for the final visualization.
 
 1. **Ordered community scale:** SVI quartiles use one light to dark sequential ramp rather than unrelated hues.
-2. **Explicit calendar meaning:** Titles, labels, and help text state that every cell is a daily summary of plume status, monitor reading, and coverage for the selected tract.
+2. **Explicit calendar meaning:** Color encodes only nearest-monitor PM2.5. Plume density and coverage are supplied as separate border and hatch cues for the selected tract.
 3. **Visible uncertainty:** Sparse monitor coverage is marked with hatching and distance language. HMS polygons are called possible smoke, not measured exposure.
 4. **Responsive interaction:** Daily records and calendar summaries are preaggregated by tract. During playback, the dashboard updates the active view rather than recomputing the statewide dataset in the browser.
 5. **Geographic orientation:** The map has an explicit California boundary, California label, and Pacific Ocean cue so plumes and monitors are not mistaken for an abstract animation.
-6. **Accessible linked views:** Keyboard accessible controls, descriptive SVG titles, color supported labels, and clear evidence wording help viewers read the dashboard without relying on color alone.
+6. **Accessible linked views:** Keyboard accessible controls, calendar arrow-key navigation, descriptive SVG titles, color-supported labels, line patterns, hatching, and clear evidence wording help viewers read the dashboard without relying on color alone.
 
 ## Data pipeline and reproducibility
 
@@ -95,7 +95,7 @@ The deployable [analytical extract](data/processed/dashboard%2Ddata.json) is bui
 3. It intersects HMS plume polygons with tracts.
 4. It finds the nearest reporting monitor on each day.
 5. It preserves monitor coverage status rather than filling unmeasured tracts with zero.
-6. It creates statewide SVI quartile summaries and bootstrap intervals.
+6. It creates statewide SVI quartile summaries for both smoke days and repeated smoke runs, with bootstrap intervals.
 
 Source fields, transformation rules, provenance expectations, and interpretation limits are documented in the [data methodology](docs/data%2Dmethodology.md).
 
