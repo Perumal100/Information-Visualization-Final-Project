@@ -4,7 +4,7 @@ let DATA;
 let TRACTS = [];
 let dates = [];
 let calendarSummaries = {};
-const SVI_COLORS = ['#cfe9f0', '#8ec5d6', '#4f99b6', '#195d83'];
+const SVI_COLORS = ['#467A91', '#356D87', '#245A75', '#123F5D'];
 const state = { dateIndex: 0, tractId: null, group: 'all', playing: false, timer: null, story: 'smoke' };
 const calendarState = { tractId: null, dateIndex: null };
 const $ = (selector) => document.querySelector(selector);
@@ -80,12 +80,13 @@ function svgPath(geometry) {
 }
 function renderMap() {
   const map = $('#map'); const tract = selectedTract(); const active = activeTracts(); const dayPlumes = DATA.plumes[tract.records[state.dateIndex].date] || []; const dayMonitors = DATA.monitors[tract.records[state.dateIndex].date] || [];
-  const plumeColors = ['#f6c945', '#fb8b3e', '#ee5b55'];
+  const plumeColors = ['#9A6200', '#8D550F', '#542416'];
+  const plumeStrokes = ['8 4', '3 3', 'none'];
   const stateBoundary = svgPath({ type: 'Polygon', coordinates: [CALIFORNIA_BOUNDARY] });
-  const plumes = dayPlumes.map((item) => `<path class="plume" fill="${plumeColors[item.density - 1]}" d="${svgPath(item.geometry)}"/>`).join('');
+  const plumes = dayPlumes.map((item) => `<path class="plume plume-${item.density}" fill="${plumeColors[item.density - 1]}" stroke-dasharray="${plumeStrokes[item.density - 1]}" d="${svgPath(item.geometry)}"/>`).join('');
   const nodes = TRACTS.map((item) => { const r = record(state.dateIndex, item); const distant = r.coverage_flag !== 'near'; const classes = `tract ${item.id === tract.id ? 'selected' : ''} ${!active.includes(item) ? 'dimmed' : ''}`; return `<g><rect class="${classes}" data-tract="${item.id}" x="${mapX(item.longitude) - 9}" y="${mapY(item.latitude) - 9}" width="18" height="18" rx="4" fill="${SVI_COLORS[item.sviQuartile - 1]}"><title>${item.name}: SVI quartile ${item.sviQuartile}; ${coverageText(r)}</title></rect>${distant ? `<rect pointer-events="none" x="${mapX(item.longitude) - 9}" y="${mapY(item.latitude) - 9}" width="18" height="18" rx="4" fill="url(#hatch)"/>` : ''}</g>`; }).join('');
   const monitors = dayMonitors.map((item) => `<g><circle class="monitor" cx="${mapX(item.longitude)}" cy="${mapY(item.latitude)}" r="4" fill="#8c5bdf"><title>${item.id}: ${item.pm25} µg/m³</title></circle></g>`).join('');
-  map.innerHTML = `<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y2="0" x2="0" y1="6" stroke="#344054" stroke-width="2"/></pattern><clipPath id="california-clip"><path d="${stateBoundary}"/></clipPath></defs><rect x="15" y="15" width="410" height="580" rx="18" fill="#eaf5fb"/><text x="52" y="325" class="map-water-label">PACIFIC</text><text x="52" y="342" class="map-water-label">OCEAN</text><path class="state-land" d="${stateBoundary}"/><g clip-path="url(#california-clip)"><g aria-label="Possible NOAA HMS smoke plumes">${plumes}</g><g aria-label="2020 Census tracts colored by SVI group">${nodes}</g><g aria-label="EPA AQS monitors">${monitors}</g></g><path class="state-boundary" d="${stateBoundary}"/><text x="227" y="250" class="map-state-label">CALIFORNIA</text><text x="20" y="584" class="chart-label">California study boundary · geographic longitude/latitude</text>`;
+  map.innerHTML = `<title id="mapTitle">California smoke explorer map</title><desc id="mapDesc">A geographic map of California. The state boundary provides orientation. Dashed, dotted, and solid smoke outlines distinguish light, medium, and dense NOAA HMS possible-smoke polygons. Purple monitor dots show EPA AQS observations. Blue tract squares show ordered CDC and ATSDR SVI quartiles. Hatched tracts have limited monitor coverage.</desc><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y2="0" x2="0" y1="6" stroke="#344054" stroke-width="2"/></pattern><clipPath id="california-clip"><path d="${stateBoundary}"/></clipPath></defs><rect x="15" y="15" width="410" height="580" rx="18" fill="#eaf5fb"/><text x="52" y="325" class="map-water-label">PACIFIC</text><text x="52" y="342" class="map-water-label">OCEAN</text><path class="state-land" d="${stateBoundary}"/><g clip-path="url(#california-clip)"><g aria-label="Possible NOAA HMS smoke plumes">${plumes}</g><g aria-label="2020 Census tracts colored by SVI group">${nodes}</g><g aria-label="EPA AQS monitors">${monitors}</g></g><path class="state-boundary" d="${stateBoundary}"/><text x="227" y="250" class="map-state-label">CALIFORNIA</text><text x="20" y="584" class="chart-label">California study boundary · geographic longitude/latitude</text>`;
   map.querySelectorAll('[data-tract]').forEach((node) => node.addEventListener('click', () => update({ tractId: node.dataset.tract })));
 }
 function renderCalendar() {

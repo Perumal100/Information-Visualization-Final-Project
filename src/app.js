@@ -8,7 +8,7 @@ const TRACTS = [
   { id: '06037000200', name: 'Los Angeles, Q4', county: 'Los Angeles', sviQuartile: 4, x: 250, y: 524, nearestMonitorKm: 42.5 }
 ];
 const MONITORS = [{ label: 'Sacramento', x: 245, y: 165 }, { label: 'San Jose', x: 157, y: 340 }, { label: 'Los Angeles', x: 218, y: 490 }];
-const SVI_COLORS = ['#cfe9f0', '#8ec5d6', '#4f99b6', '#195d83'];
+const SVI_COLORS = ['#467A91', '#356D87', '#245A75', '#123F5D'];
 const dates = [];
 for (let year = 2020; year <= 2024; year += 1) for (let month = 5; month <= 9; month += 1) for (let day = 1; day <= new Date(Date.UTC(year, month + 1, 0)).getUTCDate(); day += 1) dates.push(new Date(Date.UTC(year, month, day)));
 const state = { dateIndex: 0, tractId: TRACTS[0].id, group: 'all', playing: false, timer: null, story: 'smoke' };
