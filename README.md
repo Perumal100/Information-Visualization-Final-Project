@@ -6,7 +6,15 @@
 
 [Read the data methodology](docs/data%2Dmethodology.md)
 
-[Review the usability study protocol](docs/usability%2Dstudy.md)
+## Dashboard highlights
+
+![Dashboard overview showing the project question, evidence types, study scale, and guided questions](assets/screenshots/dashboard-overview.png)
+
+*The opening view introduces the California study, distinguishes the four evidence types, and gives viewers a clear way into the analysis.*
+
+![Linked explorer showing California map, daily calendar, selected place evidence, and community comparison charts](assets/screenshots/linked-explorer.png)
+
+*The linked explorer keeps place, time, community comparison, and uncertainty cues visible together. Selecting a date, tract, or vulnerability group updates the coordinated views.*
 
 ## Project purpose
 
