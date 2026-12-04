@@ -55,7 +55,7 @@ test('deployed dashboard consumes the abstract-specified analytical extract', as
   assert.match(source, /dashboard-data\.json/);
   assert.match(source, /HMS plume intersects a tract/);
   assert.match(source, /95% bootstrap interval/);
-  assert.match(source, /const plumeColors = \['#007C7A', '#A65F00', '#7B3F93'\]/);
+  assert.match(source, /const plumeColors = \['#007C7A', '#B54A00', '#8C6200'\]/);
   assert.match(data, /analytical extract built from the four abstract-specified public sources/);
   assert.doesNotMatch(page, /Prototype data/);
 });
