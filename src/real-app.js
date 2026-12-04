@@ -80,7 +80,7 @@ function svgPath(geometry) {
 }
 function renderMap() {
   const map = $('#map'); const tract = selectedTract(); const active = activeTracts(); const dayPlumes = DATA.plumes[tract.records[state.dateIndex].date] || []; const dayMonitors = DATA.monitors[tract.records[state.dateIndex].date] || [];
-  const plumeColors = ['#9A6200', '#8D550F', '#542416'];
+  const plumeColors = ['#007C7A', '#A65F00', '#7B3F93'];
   const plumeStrokes = ['8 4', '3 3', 'none'];
   const stateBoundary = svgPath({ type: 'Polygon', coordinates: [CALIFORNIA_BOUNDARY] });
   const plumes = dayPlumes.map((item) => `<path class="plume plume-${item.density}" fill="${plumeColors[item.density - 1]}" stroke-dasharray="${plumeStrokes[item.density - 1]}" d="${svgPath(item.geometry)}"/>`).join('');
