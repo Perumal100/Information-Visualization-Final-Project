@@ -23,7 +23,7 @@ Authoritative locations are EPA AQS AirData downloads, NOAA's HMS Smoke Polygon 
 - `coverage_flag`: `near`, `distant`, or `none`; the map hatches `distant` and `none` tracts.
 - `svi_quartile`: California tract SVI percentile ranked into four equal-sized groups. Keep the raw SVI field alongside the quartile.
 - `smoke_day`: a transparent, documented threshold rule using both a plume intersection and monitor data when available. The production threshold must be stated in the UI and analysis report.
-- `smoke_wave`: consecutive smoke days. The final study must document the required run length before reporting results.
+- `smoke_wave`: a repeated-smoke run of two or more consecutive monitor-supported smoke days within one study season. The selected-place evidence card reports the count of these runs and the longest consecutive run.
 
 ## Required processing decisions
 
