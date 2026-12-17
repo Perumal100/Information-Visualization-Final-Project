@@ -5,6 +5,6 @@
   "description": "Linked-view wildfire smoke and community vulnerability visualization",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check src/app.js"
+    "check": "node --check src/real-app.js"
   }
 }

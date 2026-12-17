@@ -20,7 +20,7 @@ Authoritative locations are EPA AQS AirData downloads, NOAA's HMS Smoke Polygon 
 - `pm25_ug_m3`: daily monitor arithmetic mean, in micrograms per cubic meter. Do not infer this from a plume.
 - `plume_density`: HMS category (light, medium, dense) assigned only where a tract intersects a smoke polygon. It describes possible smoke aloft, not measured ground-level concentration.
 - `nearest_monitor_km`: tract-centroid distance to the nearest reporting monitor for that date.
-- `coverage_flag`: `near`, `distant`, or `none`; the map hatches `distant` and `none` tracts.
+- `coverage_flag`: `near`, `distant`, or `none`; the dashboard uses the numeric nearest-monitor distance to show whether a record is within the 50 km statewide rule, beyond it, or has no reporting monitor.
 - `svi_quartile`: California tract SVI percentile ranked into four equal-sized groups. Keep the raw SVI field alongside the quartile.
 - `smoke_day`: a transparent, documented threshold rule using both a plume intersection and monitor data when available. The production threshold must be stated in the UI and analysis report.
 - `smoke_wave`: a repeated-smoke run of two or more consecutive monitor-supported smoke days within one study season. The dashboard reports both the selected-place count and the statewide mean number of runs by SVI quartile.

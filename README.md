@@ -59,15 +59,17 @@ Every selection is coordinated across the dashboard. A chosen calendar day chang
 
 ### California map
 
-The map answers the question, “Where might smoke and uncertainty meet?” Choose a tract or a day. The California outline provides location. Colored and patterned plume shapes are NOAA HMS possible smoke. Dark navy dots are EPA AQS monitor observations. Hatching flags limited monitor coverage. Light-to-dark blue tract squares encode SVI quartiles from lower to higher vulnerability.
+The map answers the question, “Where might smoke and uncertainty meet?” Choose a tract or a day. The California outline provides location. Light-to-dark gold, patterned plume shapes are NOAA HMS possible smoke, ordered from light to dense. Dark navy dots are EPA AQS monitor observations. Hatching flags a tract that is beyond the 50 km statewide rule or has no reporting monitor. Light-to-dark blue tract squares encode SVI quartiles from lower to higher vulnerability.
+
+The map is an explicitly labeled interaction view with six selected real tract examples. The statewide charts use all 9,109 matched California tracts, so the examples are not presented as representative of the statewide distribution.
 
 ### Daily calendar
 
-The calendar answers the question, “When does the signal return?” Click any date cell. Each cell’s sequential purple color shows the nearest reporting monitor PM2.5 reading. Its border style shows plume density and hatching shows limited coverage. It is not a tract level PM2.5 value. After focusing a tile, use the arrow keys to move across the calendar.
+The calendar answers the question, “When does the signal return?” Click any date cell. Each cell’s sequential purple color shows only the nearest reporting monitor PM2.5 reading. Its ordered gold border shows possible plume density. Monitor coverage is separated into an aligned strip below the calendar: navy is within 50 km, slate is beyond 50 km, and gray has no reporting monitor. It is not a tract level PM2.5 value. After focusing a tile, use the arrow keys to move across the calendar.
 
 ### Community comparison
 
-The paired charts answer the questions, “How do groups compare?” and “Which groups experience repeated smoke runs?” Click an SVI quartile bar. The upper chart summarizes mean monitor supported smoke days and the lower chart summarizes mean repeated smoke runs across all matched tracts. The ordered SVI quartiles use one sequential color ramp from lower to higher vulnerability.
+The paired charts answer the questions, “How do groups compare?” and “Which groups experience repeated smoke runs?” Click an SVI quartile bar. The upper chart summarizes mean monitor supported smoke days and the lower chart summarizes mean repeated smoke runs across all matched tracts. The ordered SVI quartiles use one sequential color ramp from lower to higher vulnerability. High-contrast 95% bootstrap confidence intervals are visible on every bar by default, and the dashboard states that the comparisons are descriptive rather than causal or equity-effect estimates.
 
 ### Selected place evidence
 
@@ -81,22 +83,24 @@ A tract is counted as a **monitor supported smoke day** only when all three cond
 2. The nearest same day reporting AQS monitor is within 50 km.
 3. That monitor reports PM2.5 at or above 12 micrograms per cubic meter.
 
-This rule deliberately does not convert a smoke plume into a tract level PM2.5 estimate. Both comparison charts present 95% bootstrap percentile confidence intervals for the statewide mean from 300 tract resamples.
+This rule deliberately does not convert a smoke plume into a tract level PM2.5 estimate. A record with no reporting monitor or a monitor farther than 50 km is excluded from the statewide smoke-day count. Both comparison charts present visible 95% bootstrap percentile confidence intervals for the statewide mean from 300 tract resamples.
 
 ## Design and performance decisions
 
 The project addresses the review feedback for the final visualization.
 
 1. **Ordered community scale:** SVI quartiles use one light to dark sequential ramp rather than unrelated hues.
-2. **Explicit calendar meaning:** Color encodes only nearest-monitor PM2.5. Plume density and coverage are supplied as separate border and hatch cues for the selected tract.
-3. **Visible uncertainty:** Sparse monitor coverage is marked with hatching and distance language. HMS polygons are called possible smoke, not measured exposure.
-4. **Responsive interaction:** Daily records and calendar summaries are preaggregated by tract. During playback, the dashboard updates the active view rather than recomputing the statewide dataset in the browser.
-5. **Geographic orientation:** The map has an explicit California boundary, California label, and Pacific Ocean cue so plumes and monitors are not mistaken for an abstract animation.
-6. **Accessible linked views:** Keyboard accessible controls, calendar arrow-key navigation, descriptive SVG titles, color-supported labels, line patterns, hatching, and clear evidence wording help viewers read the dashboard without relying on color alone.
+2. **Ordered plume density:** Possible smoke uses one light-to-dark gold ramp, with dashed, dotted, and solid outlines as a noncolor backup. Denser smoke reads as darker rather than as an unrelated category.
+3. **Explicit calendar meaning:** Color encodes only nearest-monitor PM2.5. Plume density uses the ordered border, while monitor coverage is moved into a separate aligned strip so the calendar cell is not overloaded.
+4. **Visible uncertainty:** High-contrast confidence intervals are visible on every statewide bar. Sparse monitor coverage is shown separately with distance language. HMS polygons are called possible smoke, not measured exposure.
+5. **Distance rule:** Records beyond 50 km from a reporting monitor, or with no reporting monitor, are excluded from statewide smoke-day counts and identified clearly in the selected-place and time views.
+6. **Responsive interaction:** Daily records and calendar summaries are preaggregated by tract. During playback, the dashboard updates the active view rather than recomputing the statewide dataset in the browser.
+7. **Geographic orientation:** The map has an explicit California boundary, California label, Pacific Ocean cue, and prominent note that it shows six examples while the charts summarize all 9,109 matched tracts.
+8. **Accessible linked views:** Keyboard accessible controls, calendar arrow-key navigation, descriptive SVG titles, color-supported labels, line patterns, hatching, and clear evidence wording help viewers read the dashboard without relying on color alone.
 
 ## Data pipeline and reproducibility
 
-The deployable [analytical extract](data/processed/dashboard%2Ddata.json) is built from the public source files using [`scripts/build_real_dataset.py`](scripts/build_real_dataset.py). The processor performs six steps.
+The deployable [analytical extract](data/processed/dashboard-data.json) is built from the public source files using [`scripts/build_real_dataset.py`](scripts/build_real_dataset.py). The processor performs six steps.
 
 1. It filters EPA AQS daily data to parameter code `88101`.
 2. It works with California tract geometry in a distance appropriate projected coordinate system.
@@ -176,6 +180,13 @@ The [GitHub Pages workflow](.github/workflows/deploy%2Dpages.yml) publishes the 
 The site is published through **GitHub Pages**. The deployment workflow runs when changes reach `main`.
 
 Live URL: <https://perumal100.github.io/Information-Visualization-Final-Project/>
+
+## Related research
+
+The dashboard is motivated by research on wildfire smoke and social vulnerability, but it is a descriptive visualization rather than a causal replication of that work.
+
+1. Vargo et al. (2023), [Social Vulnerability in US Communities Affected by Wildfire Smoke, 2011 to 2021](https://pubmed.ncbi.nlm.nih.gov/37285572/).
+2. [Spatial Heterogeneity of the Respiratory Health Impacts of Wildfire Smoke PM2.5 in California](https://pmc.ncbi.nlm.nih.gov/articles/PMC10978801/) (2024).
 
 ## Interpretation limits
 
