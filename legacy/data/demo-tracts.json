@@ -1,0 +1,16 @@
+{
+  "status": "illustrative fixture - not measured exposure",
+  "tracts": [
+    {"id":"06067000100","name":"Sacramento, Q1","county":"Sacramento","sviQuartile":1,"svi":0.18,"x":250,"y":170,"nearestMonitorKm":4.2},
+    {"id":"06067000200","name":"Sacramento, Q2","county":"Sacramento","sviQuartile":2,"svi":0.43,"x":278,"y":196,"nearestMonitorKm":14.6},
+    {"id":"06085000100","name":"Santa Clara, Q2","county":"Santa Clara","sviQuartile":2,"svi":0.49,"x":160,"y":350,"nearestMonitorKm":3.1},
+    {"id":"06085000200","name":"Santa Clara, Q3","county":"Santa Clara","sviQuartile":3,"svi":0.69,"x":188,"y":382,"nearestMonitorKm":31.8},
+    {"id":"06037000100","name":"Los Angeles, Q3","county":"Los Angeles","sviQuartile":3,"svi":0.71,"x":220,"y":510,"nearestMonitorKm":7.8},
+    {"id":"06037000200","name":"Los Angeles, Q4","county":"Los Angeles","sviQuartile":4,"svi":0.92,"x":250,"y":540,"nearestMonitorKm":42.5}
+  ],
+  "monitors": [
+    {"id":"AQS-06067-0006","label":"Sacramento","x":245,"y":175},
+    {"id":"AQS-06085-0005","label":"San Jose","x":158,"y":352},
+    {"id":"AQS-06037-1103","label":"Los Angeles","x":218,"y":508}
+  ]
+}
