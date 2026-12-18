@@ -24,4 +24,8 @@ test('gold plume ramp stays visible and the coverage split is read from the extr
   assert.match(page, /light gold and dashed/);
   assert.match(script, /coverage_quartile_summary/);
   assert.match(script, /MIN_NEAR_FRACTION|min_near_fraction|0\.9/);
+  const styles = await read('../src/styles.css');
+  assert.match(styles, /\.evidence-possible\{border-top:4px solid #B7791F\}/);
+  assert.match(styles, /\.evidence-possible span\{color:#714700\}/);
+  assert.doesNotMatch(styles, /\.evidence-possible\{border-top:4px solid #ee5b55\}/);
 });
