@@ -74,3 +74,9 @@ test('possible smoke stays gold in the evidence panel and hero art', async () =>
   assert.doesNotMatch(css, /\.place-evidence-item\.smoke::before\{background:#ee8a45\}/i);
   assert.doesNotMatch(css, /\.orb-three\{[^}]*rgba\(238,91,85/);
 });
+
+test('community panel uses the blue context color, not orange', async () => {
+  const css = await read('../src/styles.css');
+  assert.match(css, /\.section-community\{border-top:4px solid #4b8cff\}/);
+  assert.doesNotMatch(css, /\.section-community\{[^}]*#fb8b3e/i);
+});
