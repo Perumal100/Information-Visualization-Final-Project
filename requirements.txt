@@ -1,0 +1,7 @@
+# Optional scientific-data rebuild dependencies.
+# The deployed dashboard runs as a static site and does not require these packages.
+geopandas>=0.14
+numpy>=1.26
+pandas>=2.1
+pyogrio>=0.7
+scipy>=1.11

@@ -155,7 +155,14 @@ The regression checks cover the required views, coordinated filters, ordered SVI
 
 The tracked extract is sufficient to run the dashboard. Rebuilding it requires the scientific Python dependencies and the public input files described in the methodology.
 
-Install `geopandas`, `pyogrio`, and `scipy` with pip, then run `scripts/build_real_dataset.py`.
+Install the pinned rebuild dependencies, then run the processing script:
+
+```powershell
+py -m pip install -r requirements.txt
+py scripts\build_real_dataset.py
+```
+
+The `requirements.txt` file applies only to rebuilding the analytical extract. It is not needed to view the deployed or local static dashboard.
 
 Raw inputs are kept in the raw data folder. Generated or downloaded cache files should not be committed unless they are intended project artifacts.
 
