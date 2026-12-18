@@ -72,7 +72,7 @@ function setupControls() {
   document.querySelectorAll('[data-story]').forEach((button) => button.addEventListener('click', () => setStory(button.dataset.story)));
   const openGuide = () => { const guide = $('#guide'); guide.hidden = false; guide.tabIndex = -1; $('#guideButton').setAttribute('aria-expanded', 'true'); $('#guideButton').textContent = 'Guide opened below'; guide.scrollIntoView({ behavior: 'smooth', block: 'start' }); window.setTimeout(() => guide.focus({ preventScroll: true }), 350); };
   $('#guideButton').addEventListener('click', openGuide); $('#navGuide').addEventListener('click', openGuide);
-  const help = { map: ['The map separates evidence types', 'Light-to-dark gold, patterned outlines are NOAA HMS smoke polygons: possible smoke aloft, not ground-level PM2.5. Dark navy dots are EPA AQS monitors. Six real Census tract centroids appear as blue squares, with light-to-dark blue showing ordered CDC/ATSDR SVI quartiles. The map is explicitly an example view; the statewide charts summarize all 9,109 matched tracts.'], calendar: ['The timeline keeps measurements separate', 'Each square is one study date for the selected real tract. Its sequential purple color encodes only the nearest reporting EPA AQS PM2.5 value. The ordered gold border indicates NOAA HMS plume density. Monitor coverage is moved into the separate aligned strip below, so the cell does not overload several meanings. This is not a tract-level PM2.5 estimate.'], chart: ['The comparisons answer two statewide questions', 'The upper bars summarize monitor-supported smoke days, and the lower bars summarize repeated runs of two or more consecutive smoke days, across all 9,109 matched California tracts. A day counts only when an HMS plume intersects a tract, the nearest AQS monitor is within 50 km, and that monitor reports PM2.5 at or above 12 µg/m³. The visible interval marks are 95% bootstrap confidence intervals for the mean. These are descriptive group comparisons, not an equity-effect estimate.'] };
+  const help = { map: ['The map separates evidence types', 'Light-to-dark gold, patterned outlines are NOAA HMS smoke polygons: possible smoke aloft, not ground-level PM2.5. Dark navy dots are EPA AQS monitors. Six real Census tract centroids appear as blue squares, with light-to-dark blue showing ordered CDC/ATSDR SVI quartiles. The map is explicitly an example view; the statewide charts summarize all 9,109 matched tracts.'], calendar: ['The timeline keeps measurements separate', 'Each square is one study date for the selected real tract. Its sequential purple color encodes only the nearest reporting EPA AQS PM2.5 value. The ordered gold border indicates NOAA HMS plume density. Monitor coverage is moved into the separate aligned strip below, so the cell does not overload several meanings. This is not a tract-level PM2.5 estimate.'], chart: ['The comparisons answer two statewide questions', 'The upper bars summarize monitor-supported smoke days, and the lower bars summarize repeated runs of two or more consecutive smoke days, across all 9,109 matched California tracts. A day counts only when an HMS plume intersects a tract, the nearest AQS monitor is within 50 km, and that monitor reports PM2.5 at or above 12 µg/m³. The visible interval marks are 95% bootstrap confidence intervals for the mean. A separate table repeats those means for tracts with a monitor within 50 km on at least 90% of dates. These are descriptive group comparisons, not an equity-effect estimate.'] };
   document.querySelectorAll('[data-help]').forEach((button) => button.addEventListener('click', () => { const [title, text] = help[button.dataset.help]; $('#helpTitle').textContent = title; $('#helpText').textContent = text; $('#helpDialog').hidden = false; $('#closeHelp').focus(); }));
   const closeHelp = () => { $('#helpDialog').hidden = true; }; $('#closeHelp').addEventListener('click', closeHelp); $('#helpAction').addEventListener('click', closeHelp); $('#helpDialog').addEventListener('click', (event) => { if (event.target === $('#helpDialog')) closeHelp(); });
 }
@@ -146,6 +146,34 @@ function renderComparisonChart(svg, values, metric) {
   svg.innerHTML = `<text class="chart-axis-title" x="${plot.left}" y="34">${title}</text>${grids}<line class="axis" x1="${plot.left}" x2="${plot.right}" y1="${plot.bottom}" y2="${plot.bottom}"/>${bars}`;
   svg.querySelectorAll('[data-quartile]').forEach((bar) => { const choose = () => { const group = Number(bar.dataset.quartile); update({ group: String(group), tractId: TRACTS.find((tract) => tract.sviQuartile === group).id }); }; bar.addEventListener('click', choose); bar.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); choose(); } }); });
 }
+function formatInterval(mean, low, high) {
+  return `${Number(mean).toFixed(1)} (${Number(low).toFixed(1)}–${Number(high).toFixed(1)})`;
+}
+function intervalsOverlap(aLow, aHigh, bLow, bHigh) {
+  return Number(aLow) <= Number(bHigh) && Number(bLow) <= Number(aHigh);
+}
+function renderCoverageSummary() {
+  const note = $('#coverageSummaryNote');
+  const body = $('#coverageSummaryBody');
+  const summary = DATA.coverage_quartile_summary;
+  if (!summary || !Array.isArray(summary.groups)) {
+    note.textContent = 'This extract does not yet include the separate well-covered tract summary.';
+    body.innerHTML = '';
+    return;
+  }
+  const groups = summary.groups;
+  const q1 = groups.find((group) => group.quartile === 1);
+  const q4 = groups.find((group) => group.quartile === 4);
+  let comparison = '';
+  if (q1 && q4 && q1.well_covered_tracts && q4.well_covered_tracts) {
+    const daysOverlap = intervalsOverlap(q1.well_covered_ci_low, q1.well_covered_ci_high, q4.well_covered_ci_low, q4.well_covered_ci_high);
+    const runsOverlap = intervalsOverlap(q1.well_covered_wave_ci_low, q1.well_covered_wave_ci_high, q4.well_covered_wave_ci_low, q4.well_covered_wave_ci_high);
+    comparison = ` Among these tracts, SVI Q4 averages ${formatInterval(q4.well_covered_mean_smoke_days, q4.well_covered_ci_low, q4.well_covered_ci_high)} smoke days and ${formatInterval(q4.well_covered_mean_smoke_waves, q4.well_covered_wave_ci_low, q4.well_covered_wave_ci_high)} repeated runs, compared with ${formatInterval(q1.well_covered_mean_smoke_days, q1.well_covered_ci_low, q1.well_covered_ci_high)} days and ${formatInterval(q1.well_covered_mean_smoke_waves, q1.well_covered_wave_ci_low, q1.well_covered_wave_ci_high)} runs in SVI Q1. The smoke-day intervals ${daysOverlap ? 'overlap' : 'do not overlap'}, and the repeated-run intervals ${runsOverlap ? 'overlap' : 'do not overlap'}.`;
+  }
+  note.textContent = `${summary.rule}${comparison}`;
+  const rows = groups.map((group) => `<tr><th scope="row">SVI Q${group.quartile}</th><td>${group.well_covered_tracts.toLocaleString()}</td><td>${group.low_coverage_tracts.toLocaleString()}</td><td>${formatInterval(group.well_covered_mean_smoke_days, group.well_covered_ci_low, group.well_covered_ci_high)}</td><td>${formatInterval(group.well_covered_mean_smoke_waves, group.well_covered_wave_ci_low, group.well_covered_wave_ci_high)}</td><td>${Number(group.low_coverage_mean_smoke_days).toFixed(1)}</td></tr>`).join('');
+  body.innerHTML = `<div class="coverage-table-wrap"><table><caption>Well-covered tracts have a monitor within 50 km on at least 90% of study dates. Means in the last three columns are descriptive.</caption><thead><tr><th scope="col">Group</th><th scope="col">Well-covered tracts</th><th scope="col">Low-coverage tracts</th><th scope="col">Smoke days, well-covered (95% CI)</th><th scope="col">Repeated runs, well-covered (95% CI)</th><th scope="col">Low-coverage mean smoke days</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
 function renderComparison() {
   const values = DATA.quartile_summary.map((value) => ({ quartile: value.quartile, mean: value.mean_smoke_days, low: value.ci_low, high: value.ci_high, n: value.tract_count }));
   const waves = DATA.quartile_summary.map((value) => ({ quartile: value.quartile, mean: value.mean_smoke_waves, low: value.wave_ci_low, high: value.wave_ci_high, n: value.tract_count }));
@@ -153,6 +181,7 @@ function renderComparison() {
   const lower = values[0]; const higher = values[values.length - 1]; const lowerWave = waves[0]; const higherWave = waves[waves.length - 1];
   $('#chartFinding').textContent = `Observed statewide difference: SVI Q${higher.quartile} averages ${higher.mean.toFixed(1)} smoke days and ${higherWave.mean.toFixed(1)} repeated runs per tract, compared with ${lower.mean.toFixed(1)} days and ${lowerWave.mean.toFixed(1)} runs in SVI Q${lower.quartile}. Read the visible intervals before comparing groups. This is not a causal or equity-effect estimate.`;
   const filtered = state.group !== 'all'; $('#chartFocus').textContent = filtered ? `Focused on SVI Q${state.group}. Both statewide charts and the six mapped examples now share that filter.` : `Bars summarize ${DATA.scope.tracts.toLocaleString()} matched California tracts after applying the 50 km monitor rule; select a bar to focus an example group.`; $('#chartReset').hidden = !filtered;
+  renderCoverageSummary();
 }
 function render() { renderMetrics(); renderMap(); renderCalendar(); renderComparison(); }
 async function boot() {
