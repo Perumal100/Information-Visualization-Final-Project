@@ -187,11 +187,14 @@ function renderComparison() {
 }
 function render() { renderMetrics(); renderMap(); renderCalendar(); renderComparison(); }
 async function loadDashboardData() {
-  const compressed = await fetch('data/processed/dashboard-data.json.gz');
-  if (compressed.ok) {
-    if (typeof DecompressionStream !== 'function') throw new Error('this browser cannot unpack the published data file');
-    const stream = compressed.body.pipeThrough(new DecompressionStream('gzip'));
-    return new Response(stream).json();
+  const parts = await Promise.all([
+    fetch('data/processed/dashboard-data.part1'),
+    fetch('data/processed/dashboard-data.part2'),
+    fetch('data/processed/dashboard-data.part3'),
+  ]);
+  if (parts.every((response) => response.ok)) {
+    const chunks = await Promise.all(parts.map((response) => response.text()));
+    return JSON.parse(chunks.join(''));
   }
   const response = await fetch('data/processed/dashboard-data.json');
   if (!response.ok) throw new Error(`data request failed (${response.status})`);
