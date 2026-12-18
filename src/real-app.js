@@ -186,9 +186,20 @@ function renderComparison() {
   renderCoverageSummary();
 }
 function render() { renderMetrics(); renderMap(); renderCalendar(); renderComparison(); }
+async function loadDashboardData() {
+  const compressed = await fetch('data/processed/dashboard-data.json.gz');
+  if (compressed.ok) {
+    if (typeof DecompressionStream !== 'function') throw new Error('this browser cannot unpack the published data file');
+    const stream = compressed.body.pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).json();
+  }
+  const response = await fetch('data/processed/dashboard-data.json');
+  if (!response.ok) throw new Error(`data request failed (${response.status})`);
+  return response.json();
+}
 async function boot() {
   try {
-    DATA = await fetch('data/processed/dashboard-data.json').then((response) => { if (!response.ok) throw new Error(`data request failed (${response.status})`); return response.json(); });
+    DATA = await loadDashboardData();
     dates = DATA.tracts[0].records.map((item) => new Date(`${item.date}T00:00:00Z`));
     TRACTS = DATA.tracts.map((tract) => ({ ...tract, sviQuartile: tract.svi_quartile }));
     calendarSummaries = Object.fromEntries(TRACTS.map((tract) => [tract.id, tract.records])); state.tractId = TRACTS[0].id; range.max = String(dates.length - 1);

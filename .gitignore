@@ -3,3 +3,4 @@ __pycache__/
 data/raw/
 data/processed/*
 !data/processed/dashboard-data.json
+!data/processed/dashboard-data.json.gz
