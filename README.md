@@ -155,7 +155,7 @@ The regression checks cover the required views, coordinated filters, ordered SVI
 
 The tracked extract is sufficient to run the dashboard. Rebuilding it requires the scientific Python dependencies and the public input files described in the methodology.
 
-Install the pinned rebuild dependencies, then run the processing script:
+Install the rebuild dependencies listed in `requirements.txt`, then run the processing script:
 
 ```powershell
 py -m pip install -r requirements.txt
@@ -164,7 +164,7 @@ py scripts\build_real_dataset.py
 
 The `requirements.txt` file applies only to rebuilding the analytical extract. It is not needed to view the deployed or local static dashboard.
 
-Raw inputs are kept in the raw data folder. Generated or downloaded cache files should not be committed unless they are intended project artifacts.
+Raw inputs are downloaded into `data/raw/`, which is git-ignored because the source files are large. The script fetches them from the official EPA, NOAA, CDC/ATSDR, and Census URLs listed at the top of `scripts/build_real_dataset.py`.
 
 ### Dependencies
 
@@ -182,7 +182,15 @@ Node.js is required only for `npm test`. The Python unit tests use the standard 
 
 ### Example usage
 
-From the project root, after the raw files are already in `data/raw`:
+**Exploring the dashboard.** With the local server running (or on the live site):
+
+1. In **Explore one day**, drag the slider to **Sep 10, 2020**. The evidence cards show a dense HMS plume and a nearest-monitor reading of 122.1 µg/m³ for Census Tract 9821.
+2. In **Focus on a place**, choose **Census Tract 2.01 · Del Norte County**. Its nearest monitor is about 119 km away, so the coverage strip shows that no day meets the 50 km rule: 335 plume days, but zero supported smoke days.
+3. Choose **Census Tract 27.01 · San Joaquin County**, then click calendar cells or use the arrow keys to step through repeated smoke runs.
+4. Click the **SVI Q4** bar to compare it with Q1 (116.7 vs 97.0 mean smoke days), and read the well-covered summary in the community panel (117.8 vs 98.2).
+5. Press **Play** to animate the study window day by day.
+
+**Rebuilding and checking the data.** From the project root, after the raw files are already in `data/raw`:
 
 ```powershell
 py -m pip install -r requirements.txt
@@ -216,11 +224,11 @@ The `index.html` file contains the application entry point and accessible page s
 
 The `src` folder contains dashboard state, linked interactions, rendering, data loading, and responsive styles.
 
-The `data` folder contains the deployable analytical extract and raw source artifacts.
+The `data/processed` folder contains the deployable analytical extract, both as one JSON file and as the three published parts. Raw source files are downloaded into the git-ignored `data/raw` folder.
 
 The `scripts/build_real_dataset.py` file contains the reproducible processing pipeline. `scripts/quartile_summaries.py` turns the finished tract counts into the all-tract and well-covered quartile summaries.
 
-The `docs` folder contains source, rule, provenance, limitation, and usability study documentation.
+The `docs` folder contains source, rule, provenance, and limitation documentation.
 
 The `tests` folder contains the Node regression checks and the Python unit tests.
 
