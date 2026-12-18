@@ -24,6 +24,8 @@ import numpy as np
 import pandas as pd
 from scipy.spatial import cKDTree
 
+from quartile_summaries import coverage_quartile_summary, quartile_summary
+
 START, END = date(2020, 6, 1), date(2024, 10, 31)
 MONTHS, CRS_METERS = {6, 7, 8, 9, 10}, "EPSG:3310"
 SMOKE_PM25_THRESHOLD, MAX_SUPPORTED_MONITOR_KM, BOOTSTRAP_REPLICATES = 12.0, 50.0, 300
@@ -154,14 +156,6 @@ def select_display_tracts(tracts: gpd.GeoDataFrame) -> list[int]:
     return list(dict.fromkeys(picks))[:6]
 
 
-def bootstrap_interval(values: np.ndarray, rng: np.random.Generator) -> tuple[float, float]:
-    if len(values) < 2:
-        value = float(values[0]) if len(values) else 0.0
-        return value, value
-    samples = rng.choice(values, size=(BOOTSTRAP_REPLICATES, len(values)), replace=True).mean(axis=1)
-    return tuple(float(value) for value in np.quantile(samples, [0.025, 0.975]))
-
-
 def build_dashboard(paths: dict[str, Path], raw_dir: Path, output: Path) -> None:
     print("Loading 2020 Census tracts and CDC/ATSDR SVI 2022", flush=True)
     dates, tracts = study_dates(), read_tracts(paths)
@@ -175,6 +169,7 @@ def build_dashboard(paths: dict[str, Path], raw_dir: Path, output: Path) -> None
     sample_wgs84 = samples.to_crs(4326)
     records: list[list[dict[str, object]]] = [[] for _ in sample_index]
     counts = np.zeros(len(tracts), dtype=np.int16)
+    near_days = np.zeros(len(tracts), dtype=np.int16)
     repeated_runs = np.zeros(len(tracts), dtype=np.int16)
     current_run = np.zeros(len(tracts), dtype=np.int16)
     plumes, monitor_map, missing_hms, previous_date = {}, {}, [], None
@@ -187,6 +182,7 @@ def build_dashboard(paths: dict[str, Path], raw_dir: Path, output: Path) -> None
             plume, shapes, missing_hms = pd.Series(0, index=tracts.index, dtype=int), [], [*missing_hms, key]
         pm25, distance, monitors = monitor_values(tracts, monitor_days.get(key, pd.DataFrame()))
         supported = np.isfinite(distance) & (distance <= MAX_SUPPORTED_MONITOR_KM)
+        near_days += supported.astype(np.int16)
         smoke_day = (plume.to_numpy() > 0) & supported & (pm25 >= SMOKE_PM25_THRESHOLD)
         if previous_date and (current - previous_date).days != 1:
             repeated_runs += current_run >= 2
@@ -200,18 +196,17 @@ def build_dashboard(paths: dict[str, Path], raw_dir: Path, output: Path) -> None
         if number % 10 == 0 or number == len(dates):
             print(f"Processed {number}/{len(dates)} study dates", flush=True)
     repeated_runs += current_run >= 2
-    rng, quartiles = np.random.default_rng(20261118), []
-    for quartile in (1, 2, 3, 4):
-        values = counts[tracts["svi_quartile"].to_numpy() == quartile].astype(float)
-        waves = repeated_runs[tracts["svi_quartile"].to_numpy() == quartile].astype(float)
-        low, high = bootstrap_interval(values, rng)
-        wave_low, wave_high = bootstrap_interval(waves, rng)
-        quartiles.append({"quartile": quartile, "mean_smoke_days": round(float(values.mean()), 1), "ci_low": round(low, 1), "ci_high": round(high, 1), "mean_smoke_waves": round(float(waves.mean()), 1), "wave_ci_low": round(wave_low, 1), "wave_ci_high": round(wave_high, 1), "tract_count": int(len(values))})
+    # Same seed and call order as the published extract. Coverage intervals continue
+    # that stream after the all-tract rows. A tract is well covered at near-day fraction 0.9.
+    rng = np.random.default_rng(20261118)
+    quartile_labels = tracts["svi_quartile"].to_numpy()
+    quartiles = quartile_summary(counts, repeated_runs, quartile_labels, rng)
+    coverage = coverage_quartile_summary(counts, repeated_runs, quartile_labels, near_days, len(dates), rng)
     display_tracts = []
     for position, (_, row) in enumerate(samples.iterrows()):
         centroid = sample_wgs84.iloc[position].geometry.centroid
         display_tracts.append({"id": row.GEOID, "name": row.NAMELSAD, "county": row.county, "svi": round(float(row.svi), 4), "svi_quartile": int(row.svi_quartile), "longitude": round(float(centroid.x), 4), "latitude": round(float(centroid.y), 4), "records": records[position]})
-    payload = {"status": "analytical extract built from the four abstract-specified public sources", "scope": {"state": "California", "start": START.isoformat(), "end": END.isoformat(), "dates": len(dates), "tracts": int(len(tracts))}, "method": {"smoke_day_rule": f"HMS plume intersects tract AND nearest same-day AQS PM2.5 is at least {SMOKE_PM25_THRESHOLD} ug/m3 AND monitor is within {MAX_SUPPORTED_MONITOR_KM} km", "interval": f"95% bootstrap percentile interval ({BOOTSTRAP_REPLICATES} tract resamples)", "limits": "HMS means possible smoke aloft; AQS PM2.5 belongs to monitors, not tracts. Distant/no-monitor tracts are not counted as supported smoke days."}, "sources": {name: {"path": str(path.relative_to(raw_dir.parent)), "sha256": sha256(path)} for name, path in paths.items()}, "missing_hms_dates": missing_hms, "quartile_summary": quartiles, "tracts": display_tracts, "plumes": plumes, "monitors": monitor_map}
+    payload = {"status": "analytical extract built from the four abstract-specified public sources", "scope": {"state": "California", "start": START.isoformat(), "end": END.isoformat(), "dates": len(dates), "tracts": int(len(tracts))}, "method": {"smoke_day_rule": f"HMS plume intersects tract AND nearest same-day AQS PM2.5 is at least {SMOKE_PM25_THRESHOLD} ug/m3 AND monitor is within {MAX_SUPPORTED_MONITOR_KM} km", "interval": f"95% bootstrap percentile interval ({BOOTSTRAP_REPLICATES} tract resamples)", "limits": "HMS means possible smoke aloft; AQS PM2.5 belongs to monitors, not tracts. Distant/no-monitor tracts are not counted as supported smoke days. coverage_quartile_summary reports the same means only for tracts with a monitor within 50 km on at least 90% of dates."}, "sources": {name: {"path": str(path.relative_to(raw_dir.parent)), "sha256": sha256(path)} for name, path in paths.items()}, "missing_hms_dates": missing_hms, "quartile_summary": quartiles, "coverage_quartile_summary": coverage, "tracts": display_tracts, "plumes": plumes, "monitors": monitor_map}
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
     print(f"Wrote {output} ({output.stat().st_size / 1024 / 1024:.1f} MB)")
