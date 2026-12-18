@@ -66,3 +66,11 @@ test('interaction, related research, and preaggregation remain available', async
   assert.match(script, /repeated_runs/);
   assert.equal(data.quartile_summary.length, 4);
 });
+
+test('possible smoke stays gold in the evidence panel and hero art', async () => {
+  const css = await read('../src/styles.css');
+  assert.match(css, /\.place-evidence-item\.smoke::before\{background:#C39A1B\}/);
+  assert.match(css, /\.art-card i\{[^}]*linear-gradient\(90deg,#FFF1A8,#B7791F\)\}/);
+  assert.doesNotMatch(css, /\.place-evidence-item\.smoke::before\{background:#ee8a45\}/i);
+  assert.doesNotMatch(css, /\.orb-three\{[^}]*rgba\(238,91,85/);
+});
