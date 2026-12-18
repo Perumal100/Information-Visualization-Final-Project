@@ -3,3 +3,6 @@ __pycache__/
 data/raw/
 data/processed/*
 !data/processed/dashboard-data.json
+!data/processed/dashboard-data.part1
+!data/processed/dashboard-data.part2
+!data/processed/dashboard-data.part3

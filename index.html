@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="An accessible explorer for California wildfire-smoke exposure and community vulnerability.">
     <title>Clearing the Air | California smoke explorer</title>
-    <link rel="stylesheet" href="src/styles.css?v=accessible-color-system-2026-12">
-    <link rel="stylesheet" href="src/accessibility.css?v=hero-scale-2026-12">
+    <link rel="stylesheet" href="src/styles.css?v=coverage-split-2026-12-17">
+    <link rel="stylesheet" href="src/accessibility.css?v=gold-plume-2026-12-17">
   </head>
   <body>
     <a class="skip-link" href="#explore">Skip to the interactive explorer</a>
@@ -122,6 +122,11 @@
             <div class="chart-stage wave-stage"><svg id="waveComparison" viewBox="0 0 680 300" role="img" aria-labelledby="waveComparisonTitle waveComparisonDesc"><title id="waveComparisonTitle">Repeated monitor-supported smoke runs by SVI quartile</title><desc id="waveComparisonDesc">A bar chart comparing the mean number of repeated smoke runs across all matched California tracts by SVI quartile. A repeated run is two or more consecutive monitor-supported smoke days.</desc></svg></div>
             <div class="chart-legend" aria-label="Comparison chart legend"><span><i class="legend-ramp"></i>SVI: lower vulnerability to higher vulnerability</span><span><i class="legend-interval"></i>Visible 95% bootstrap confidence interval for the mean</span><span><i class="legend-select"></i>Select a bar to filter</span></div>
             <p class="panel-caption">Both charts summarize all matched tracts. A smoke day requires an HMS plume, a reporting monitor within 50 km, and PM2.5 at or above 12 micrograms per cubic meter. Records beyond 50 km or with no reporting monitor are excluded from the statewide smoke-day count. A repeated run has two or more consecutive smoke days. These descriptive comparisons do not establish causation or an equity effect.</p>
+            <section id="coverageSummary" class="coverage-summary" aria-labelledby="coverage-summary-title">
+              <h4 id="coverage-summary-title">Tracts with a nearby monitor on most days</h4>
+              <p id="coverageSummaryNote">Loading the split between tracts that have a monitor within 50 km on most days and tracts that do not.</p>
+              <div id="coverageSummaryBody"></div>
+            </section>
           </article>
         </section>
       </section>
@@ -138,6 +143,6 @@
     </main>
     <div id="helpDialog" class="help-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="dialog-card"><button id="closeHelp" class="icon-button dialog-close" type="button" aria-label="Close explanation">×</button><p class="eyebrow">Reading the explorer</p><h2 id="helpTitle"></h2><p id="helpText"></p><button id="helpAction" class="primary-action" type="button">Got it</button></div></div>
     <footer><span>Information Visualization Final Project</span><span>Designed to ask better questions about repeated smoke exposure.</span></footer>
-    <script type="module" src="src/real-app.js?v=complete-final-review-2026-12"></script>
+    <script type="module" src="src/real-app.js?v=coverage-parts3-2026-12-17"></script>
   </body>
 </html>

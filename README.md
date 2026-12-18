@@ -166,6 +166,50 @@ The `requirements.txt` file applies only to rebuilding the analytical extract. I
 
 Raw inputs are kept in the raw data folder. Generated or downloaded cache files should not be committed unless they are intended project artifacts.
 
+### Dependencies
+
+Viewing the dashboard needs a modern browser and a local static server. Python or Node can provide that server.
+
+Rebuilding `data/processed/dashboard-data.json` needs the packages in `requirements.txt`:
+
+- `geopandas` for tract and plume geometry
+- `pandas` for the EPA and SVI tables
+- `numpy` for tract arrays and the bootstrap
+- `scipy` for the nearest-monitor k-d tree
+- `pyogrio` for reading the shapefiles
+
+Node.js is required only for `npm test`. The Python unit tests use the standard library `unittest` module plus `numpy`.
+
+### Example usage
+
+From the project root, after the raw files are already in `data/raw`:
+
+```powershell
+py -m pip install -r requirements.txt
+py scripts\build_real_dataset.py --skip-download
+py -m unittest discover -s tests
+npm test
+py -m http.server 8000
+```
+
+Then open `http://localhost:8000`. Omit `--skip-download` when the raw Census, SVI, EPA, and HMS files still need to be fetched. The smoke-day rule stays an HMS intersection, a same-day monitor within 50 km, and PM2.5 at or above 12 µg/m³.
+
+### Coverage summary
+
+`quartile_summary` still includes every matched tract. Dates farther than 50 km cannot count as smoke days. `coverage_quartile_summary` reports, for each SVI quartile, how many tracts have a monitor within 50 km on at least 90% of study dates and how many do not. Smoke-day and repeated-run means in that object, with 95% bootstrap intervals, use only the well-covered tracts. The community panel reads this object from the extract. The wording stays descriptive.
+
+The published page joins `data/processed/dashboard-data.part1`, `data/processed/dashboard-data.part2`, and `data/processed/dashboard-data.part3`. Together they are the same extract as `data/processed/dashboard-data.json`. A local rebuild still writes the single JSON file, and the page falls back to that file when the three parts are absent. After a rebuild, split the JSON again so the published parts stay identical to it.
+
+On the rebuilt extract, with `quartile_summary` unchanged, the well-covered counts are 2,239 / 2,207 / 2,199 / 2,244 tracts in Q1 through Q4. The low-coverage counts are 39 / 71 / 77 / 33. Well-covered mean smoke days are Q1 98.2 (96.9–99.6) and Q4 117.8 (116.3–119.4). Well-covered repeated runs are Q1 17.8 (17.5–18.1) and Q4 21.6 (21.4–21.9). Q4 remains higher than Q1, and those intervals do not overlap. Low-coverage tracts are not all zeros: their mean smoke days are 27.3, 28.9, 28.8, and 47.5.
+
+### Performance
+
+On headless Chrome with 2 cores, against a local server, the data file loaded in about 60 ms and the page finished drawing in 0.4–0.7 s. A date change took a median of 33 ms. A tract change took a median of 100 ms, with a maximum of 175 ms. The page held about 2,400 DOM elements and 26 MB of heap.
+
+### Python tests
+
+`python -m unittest discover -s tests` runs the four unit tests in `tests/test_quartile_summaries.py`. They check the bootstrap interval, the quartile means, the 90% coverage threshold, and a one-tract group. They do not download data and they do not change the published smoke-day rule. `npm test` runs the dashboard regression checks, including the gold plume ramp and the coverage-summary markup.
+
 ## Repository structure
 
 The `index.html` file contains the application entry point and accessible page structure.
@@ -174,11 +218,13 @@ The `src` folder contains dashboard state, linked interactions, rendering, data 
 
 The `data` folder contains the deployable analytical extract and raw source artifacts.
 
-The `scripts/build_real_dataset.py` file contains the reproducible processing pipeline.
+The `scripts/build_real_dataset.py` file contains the reproducible processing pipeline. `scripts/quartile_summaries.py` turns the finished tract counts into the all-tract and well-covered quartile summaries.
 
 The `docs` folder contains source, rule, provenance, limitation, and usability study documentation.
 
-The `tests/requirements.test.mjs` file contains lightweight regression checks.
+The `tests` folder contains the Node regression checks and the Python unit tests.
+
+The `legacy` folder holds the earlier demo script, demo page logic, and demo tract fixture. The published dashboard does not load them.
 
 The [GitHub Pages workflow](.github/workflows/deploy%2Dpages.yml) publishes the static site.
 
