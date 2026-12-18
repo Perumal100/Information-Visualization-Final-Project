@@ -166,6 +166,46 @@ The `requirements.txt` file applies only to rebuilding the analytical extract. I
 
 Raw inputs are kept in the raw data folder. Generated or downloaded cache files should not be committed unless they are intended project artifacts.
 
+### Dependencies
+
+Viewing the dashboard needs a modern browser and a local static server. Python or Node can provide that server.
+
+Rebuilding `data/processed/dashboard-data.json` needs the packages in `requirements.txt`:
+
+- `geopandas` for tract and plume geometry
+- `pandas` for the EPA and SVI tables
+- `numpy` for tract arrays and the bootstrap
+- `scipy` for the nearest-monitor k-d tree
+- `pyogrio` for reading the shapefiles
+
+Node.js is required only for `npm test`. The Python unit tests use the standard library `unittest` module plus `numpy`.
+
+### Example usage
+
+From the project root, after the raw files are already in `data/raw`:
+
+```powershell
+py -m pip install -r requirements.txt
+py scripts\build_real_dataset.py --skip-download
+py -m unittest discover -s tests
+npm test
+py -m http.server 8000
+```
+
+Then open `http://localhost:8000`. Omit `--skip-download` when the raw Census, SVI, EPA, and HMS files still need to be fetched. The smoke-day rule stays an HMS intersection, a same-day monitor within 50 km, and PM2.5 at or above 12 µg/m³.
+
+### Coverage summary
+
+`quartile_summary` still includes every matched tract. Dates farther than 50 km cannot count as smoke days, so a tract with a distant monitor contributes zeros on those dates. `coverage_quartile_summary` reports, for each SVI quartile, how many tracts have a monitor within 50 km on at least 90% of study dates and how many do not. Smoke-day and repeated-run means in that object, with 95% bootstrap intervals, use only the well-covered tracts. The community panel reads this object from the JSON. The wording stays descriptive.
+
+### Performance
+
+On headless Chrome with 2 cores, against a local server, the data file loaded in about 60 ms and the page finished drawing in 0.4–0.7 s. A date change took a median of 33 ms. A tract change took a median of 100 ms, with a maximum of 175 ms. The page held about 2,400 DOM elements and 26 MB of heap.
+
+### Python tests
+
+`python -m unittest discover -s tests` runs the four unit tests in `tests/test_quartile_summaries.py`. They check the bootstrap interval, the quartile means, the 90% coverage threshold, and a one-tract group. They do not download data and they do not change the published smoke-day rule. `npm test` runs the dashboard regression checks, including the gold plume ramp and the coverage-summary markup.
+
 ## Repository structure
 
 The `index.html` file contains the application entry point and accessible page structure.
@@ -174,11 +214,13 @@ The `src` folder contains dashboard state, linked interactions, rendering, data 
 
 The `data` folder contains the deployable analytical extract and raw source artifacts.
 
-The `scripts/build_real_dataset.py` file contains the reproducible processing pipeline.
+The `scripts/build_real_dataset.py` file contains the reproducible processing pipeline. `scripts/quartile_summaries.py` turns the finished tract counts into the all-tract and well-covered quartile summaries.
 
 The `docs` folder contains source, rule, provenance, limitation, and usability study documentation.
 
-The `tests/requirements.test.mjs` file contains lightweight regression checks.
+The `tests` folder contains the Node regression checks and the Python unit tests.
+
+The `legacy` folder holds the earlier demo script, demo page logic, and demo tract fixture. The published dashboard does not load them.
 
 The [GitHub Pages workflow](.github/workflows/deploy%2Dpages.yml) publishes the static site.
 
